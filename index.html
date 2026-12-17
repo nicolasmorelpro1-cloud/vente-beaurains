@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Vente Beaurains</title>
-<meta name="description" content="Suivi de la vente de la maison de Beaurains : comparables en direct, simulateur « il nous reste combien en juillet », fiche maison et calendrier.">
+<title>ByeBye Beaurains</title>
+<meta name="description" content="ByeBye Beaurains : suivi de la vente de la maison de Beaurains : comparables en direct, simulateur « il nous reste combien en juillet », fiche maison et calendrier.">
 <meta name="theme-color" content="#5b4a8a">
 <meta name="robots" content="noindex, nofollow">
 <link rel="manifest" href="manifest.json">
@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Beaurains">
+<meta name="apple-mobile-web-app-title" content="ByeBye Beaurains">
 <style>
 :root{
   --violet:#5b4a8a; --violet2:#7a66b8; --terra:#a85532; --sauge:#7d9b76;
@@ -230,9 +230,9 @@ label.lib-champ{font-size:13px;font-weight:700;color:var(--doux)}
 <body>
 <header>
   <div class="entete">
-    <img src="icon-192.png" alt="Petite maison avec un arbre, logo Vente Beaurains" width="72" height="72">
+    <img src="icon-192.png" alt="Petite maison avec un arbre, logo ByeBye Beaurains" width="72" height="72">
     <div>
-      <h1>Vente Beaurains</h1>
+      <h1>ByeBye Beaurains</h1>
       <div class="sous">La maison de Jenn, suivie en direct, sans prise de tête.</div>
     </div>
   </div>
@@ -288,7 +288,7 @@ label.lib-champ{font-size:13px;font-weight:700;color:var(--doux)}
       <p class="texte">Cette appli lit <b>en direct</b> le tableau Google partagé, à l’ouverture, toutes les 60 secondes quand elle est ouverte, et quand on y revient. Dès que Zelda, Link ou une autre IA met le tableau à jour, les chiffres ici suivent tout seuls.</p>
       <p class="petit">Limite honnête : pas de notification quand l’appli est fermée dans cette version. Les montants privés du simulateur ne sont pas dans le code public : ils se chargent une fois par téléphone avec le lien privé, à ne jamais partager. Sans ce lien, le simulateur affiche « — ».</p>
       <button class="bouton secondaire" id="btn-installer">📲 Installer sur le téléphone</button>
-      <p class="petit" id="aide-install" style="display:none;margin-top:8px">Sur Android : ouvre le menu <b>⋮</b> de Chrome, puis <b>« Installer l’application »</b> ou <b>« Ajouter à l’écran d’accueil »</b>. Ensuite, l’icône Vente Beaurains ouvre l’appli comme une vraie appli, sans compte.</p>
+      <p class="petit" id="aide-install" style="display:none;margin-top:8px">Sur Android : ouvre le menu <b>⋮</b> de Chrome, puis <b>« Installer l’application »</b> ou <b>« Ajouter à l’écran d’accueil »</b>. Ensuite, l’icône ByeBye Beaurains ouvre l’appli comme une vraie appli, sans compte.</p>
     </div>
   </section>
 
@@ -554,7 +554,7 @@ label.lib-champ{font-size:13px;font-weight:700;color:var(--doux)}
     </div>
   </section>
 
-  <div class="version">Vente Beaurains · version 6 · 17 décembre 2026<br>Données : tableau Google partagé, lu en direct. Lien à garder entre nous.</div>
+  <div class="version">ByeBye Beaurains · version 7 · 17 décembre 2026<br>Données : tableau Google partagé, lu en direct. Lien à garder entre nous.</div>
 </main>
 
 <div class="fiche" id="fiche" role="dialog" aria-modal="true" aria-label="Fiche détaillée"></div>
@@ -945,7 +945,7 @@ function detecterNouveautes(){
       const date = new Date().toLocaleDateString("sv-SE");
       ecrire("vb-baisses", [...baisses.map(c=>({date,...c.baisse})), ...lire("vb-baisses",[],Array.isArray)].slice(0,20));
     }
-    if(typeof montrerNotif==="function") montrerNotif(baisses.length?"📉 Baisse de prix sur une comparable !":"🏡 Vente Beaurains : du nouveau",
+    if(typeof montrerNotif==="function") montrerNotif(baisses.length?"📉 Baisse de prix sur une comparable !":"🏡 ByeBye Beaurains : du nouveau",
       inedits.slice(0,3).map(c=>c.texte).join(" · ")+(inedits.length>3?" · et "+(inedits.length-3)+" autre(s)":""));
     ecrire("vb-notifie", actuel);
   }
@@ -1649,7 +1649,7 @@ function etatNotif(){
   const el = $("#notif-etat"); if(!el) return;
   if(!("Notification" in window)){ el.textContent="Ce navigateur ne gère pas les notifications."; return; }
   el.textContent = Notification.permission==="granted" ? "✅ Notifications activées sur ce téléphone."
-    : Notification.permission==="denied" ? "Notifications refusées : Paramètres Android > Applications > Chrome (ou Vente Beaurains) > Notifications > Autoriser."
+    : Notification.permission==="denied" ? "Notifications refusées : Paramètres Android > Applications > Chrome (ou ByeBye Beaurains) > Notifications > Autoriser."
     : "Notifications pas encore activées sur ce téléphone.";
 }
 async function montrerNotif(titre, corps){
@@ -1669,13 +1669,13 @@ $("#btn-notif").addEventListener("click", async ()=>{
   if(!("Notification" in window)){ etatNotif(); return; }
   await Notification.requestPermission();
   etatNotif();
-  if(Notification.permission==="granted") montrerNotif("🏡 Vente Beaurains","Notifications activées : tu seras prévenu quand le tableau change.");
+  if(Notification.permission==="granted") montrerNotif("🏡 ByeBye Beaurains","Notifications activées : tu seras prévenu quand le tableau change.");
 });
 $("#btn-notif-test").addEventListener("click", async ()=>{
   if(!("Notification" in window)){ etatNotif(); return; }
   if(Notification.permission==="default") await Notification.requestPermission();
   etatNotif();
-  const ok = await montrerNotif("🏡 Vente Beaurains, test","Ça marche : c’est comme ça que tu seras prévenu d’une nouveauté.");
+  const ok = await montrerNotif("🏡 ByeBye Beaurains, test","Ça marche : c’est comme ça que tu seras prévenu d’une nouveauté.");
   if(!ok) $("#notif-etat").textContent="Notification non affichée : vérifie l’autorisation dans les paramètres Android, ou réessaie après avoir rouvert l’appli.";
 });
 etatNotif();

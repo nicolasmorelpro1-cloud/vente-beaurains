@@ -1,9 +1,10 @@
-# Vente Beaurains
+# ByeBye Beaurains
 
 PWA de suivi de la vente de la maison de Jenn à Beaurains, pour Nicolas et Jenn.
 Lit en direct le tableau Google partagé (comparables et ventes DVF), simulateur
 « si on vend à X, il reste Y en juillet », fiche maison, calendrier, documents.
 
+Version 7, 17 décembre 2026 : renommée « ByeBye Beaurains » (nom choisi par Nicolas), URL et données locales inchangées.
 Version 6, 17 décembre 2026. Corrections des audits Claude, Gemini et ChatGPT :
 montants privés retirés du code public (chargement une fois par téléphone via
 un lien privé à fragment, jamais commité), notifications sans doublon,

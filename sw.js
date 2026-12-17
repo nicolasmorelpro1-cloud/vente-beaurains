@@ -1,4 +1,4 @@
-const VERSION = "vente-beaurains-v6";
+const VERSION = "vente-beaurains-v7";
 const FICHIERS = ["./", "./index.html", "./manifest.json", "./icon.svg", "./icon-192.png", "./icon-512.png", "./badge-96.png",
   "./photos/063777a72c.svg", "./photos/68849b9f4e.svg", "./photos/6e28ef5eab.svg", "./photos/92f9eec1fb.svg",
   "./photos/9cf97ae438.svg", "./photos/a97bbc919f.svg", "./photos/d60d2ba34d.svg"];
@@ -33,7 +33,7 @@ self.addEventListener("fetch", e => {
 /* Push appli fermée : aucun branchement serveur en place dans cette version.
    Le gestionnaire ci-dessous ne sert que si un envoi push est un jour branché. */
 self.addEventListener("push", e => {
-  let titre = "🏡 Vente Beaurains : du nouveau";
+  let titre = "🏡 ByeBye Beaurains : du nouveau";
   let corps = "Le tableau des comparables a été mis à jour.";
   try {
     const d = e.data ? e.data.json() : {};

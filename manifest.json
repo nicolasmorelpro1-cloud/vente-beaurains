@@ -1,7 +1,7 @@
 {
-  "name": "Vente Beaurains",
-  "short_name": "Beaurains",
-  "description": "Suivi de la vente de la maison de Beaurains : comparables en direct, simulateur juillet et annonce dynamique.",
+  "name": "ByeBye Beaurains",
+  "short_name": "ByeBye Beaurains",
+  "description": "ByeBye Beaurains : suivi de la vente de la maison de Beaurains : comparables en direct, simulateur juillet et annonce dynamique.",
   "lang": "fr",
   "start_url": "./index.html",
   "scope": "./",
