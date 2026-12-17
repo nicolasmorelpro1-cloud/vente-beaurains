@@ -108,6 +108,7 @@ select{font-family:inherit;font-size:14px;font-weight:700;border:1.5px solid var
 .bien .etoiles{color:#e8a13a;font-size:15px;letter-spacing:2px}
 .bien .pubdate{font-size:16px;font-weight:900;color:var(--texte);margin-top:6px}
 .bien .distance{font-size:15px;font-weight:800;color:var(--terra);margin-top:2px}
+.bien .anciennete{display:inline-block;background:#f59e0b;color:#fff;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:900;margin-top:4px}
 .bien .photo .nouveau{position:absolute;left:12px;top:12px;background:var(--terra);color:#fff;border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:900}
 .tris{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
 .tris button{border:1.5px solid var(--bord);background:#fff;border-radius:14px;padding:13px 4px;font-size:15px;font-weight:900;color:var(--doux);font-family:inherit}
@@ -380,6 +381,7 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.14)}
         <li>Médiane rue Pierre Curie : <b>1 948 €/m²</b> ; Beaurains : environ <b>1 964 à 1 978 €/m²</b> <span class="petit">(17/12/2026)</span></li>
         <li>Comparables Beaurains les plus proches : <b>1 641 et 1 667 €/m²</b>, soit environ 192 000 à 195 000 € pour 117 m² <span class="petit">(17/12/2026)</span></li>
         <li>Conclusion : affichage <b>195 000 à 205 000 €</b> avec négociation. 210 000 € en prix ferme paraît trop haut.</li>
+        <li>⚠️ Pondération ancienneté : la comparable Beaurains à 1 641 €/m² (128 m², 210 000 €) est en ligne depuis le 10 juillet 2026, soit environ 160 jours, et celle à 1 703 €/m² (128 m², 218 000 €) depuis le 19 décembre 2025, soit environ un an, sans partir : leurs prix affichés surestiment le prix de vente réel. Le prix juste de Jenn est donc plutôt <b>sous 192 000 €</b> pour vendre sans traîner ; afficher 195 000-205 000 € reste un prix d’appel à négocier, pas un prix garanti.</li>
       </ul>
     </div>
 
@@ -550,10 +552,12 @@ function texteDate(b){
   const p = datePublication(b); if(!p) return "";
   const jour = p.date.toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"});
   const jours = Math.floor((Date.now()-p.date.getTime())/86400000);
-  const rel = jours<=0 ? "aujourd’hui" : jours===1 ? "il y a 1 jour" : jours<30 ? "il y a "+jours+" jours"
-    : jours<365 ? "il y a environ "+Math.round(jours/30)+" mois" : "il y a plus d’un an";
+  const rel = p.libelle==="Publiée le"
+    ? (jours<=0 ? "en ligne depuis aujourd’hui" : "en ligne depuis "+jours+" jour"+(jours>1?"s":"")+(jours>=60?" (environ "+Math.round(jours/30)+" mois)":""))
+    : (jours<=0 ? "aujourd’hui" : "il y a "+jours+" jour"+(jours>1?"s":""));
   return "📅 "+p.libelle+" "+jour+" ("+rel+")";
 }
+function ancienneteJours(b){ const p=datePublication(b); return (p&&p.libelle==="Publiée le")?Math.floor((Date.now()-p.date.getTime())/86400000):null; }
 function estNouvelle(b){
   const p = datePublication(b);
   return p && p.libelle==="Publiée le" && (Date.now()-p.date.getTime()) < 30*86400000;
@@ -748,6 +752,7 @@ function rendreBiens(){
       + '<span class="ville">'+esc(b.Commune)+'</span><span class="statut">'+esc(b["Statut de l’annonce"]||"En vente")+'</span></div>'
       + '<div class="corps"><div class="prix">'+eur(prix)+' <span class="ppm">'+(ppm?eur(ppm)+"/m²":"")+'</span></div>'
       + '<div class="pubdate">'+esc(texteDate(b))+'</div>'
+      + ((ancienneteJours(b)>=60)?'<span class="anciennete">⏳ En ligne depuis environ '+Math.round(ancienneteJours(b)/30)+' mois — prix sans preneur, à pondérer</span>':"")
       + (distTxt?'<div class="distance">'+esc(distTxt)+'</div>':"")
       + '<div class="etoiles">'+esc(b["Petinence du bien"]||"")+'</div>'
       + '<div class="meta">'+esc(meta)+'</div>'
@@ -768,7 +773,7 @@ function rendreBiens(){
   if(medB){
     const conseil = Math.round(medB*SURFACE_JENN/1000)*1000;
     $("#acc-conseil").textContent = eur(conseil);
-    $("#estim-live").innerHTML = "En direct : la médiane des comparables Beaurains les plus proches est de <b>"+eur(medB)+"/m²</b>, soit environ <b>"+eur(conseil)+"</b> pour les 117 m² de Jenn. C’est le repère d’affichage, avant négociation.";
+    $("#estim-live").innerHTML = "En direct : la médiane des comparables Beaurains les plus proches est de <b>"+eur(medB)+"/m²</b>, soit environ <b>"+eur(conseil)+"</b> pour les 117 m² de Jenn. C’est le repère d’affichage, avant négociation. Attention : ces comparables stagnent depuis des mois, donc ce repère surestime le prix de vente réel — viser sous ce montant pour vendre sans traîner.";
   }
   $("#acc-nb").textContent = biens.length;
 }
