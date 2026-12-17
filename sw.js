@@ -1,4 +1,4 @@
-const VERSION = "vente-beaurains-v4";
+const VERSION = "vente-beaurains-v5";
 const FICHIERS = ["./", "./index.html", "./manifest.json", "./icon.svg", "./icon-192.png", "./icon-512.png", "./badge-96.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FICHIERS)).then(() => self.skipWaiting()));

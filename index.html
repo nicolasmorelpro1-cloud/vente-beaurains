@@ -7,6 +7,8 @@
 <meta name="description" content="Suivi de la vente de la maison de Beaurains : comparables en direct, simulateur « il nous reste combien en juillet », fiche maison et calendrier.">
 <meta name="theme-color" content="#5b4a8a">
 <link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -200,6 +202,31 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.14)}
 .carte{transition:box-shadow .25s ease}
 @media (hover:hover){.carte:hover{box-shadow:0 8px 26px rgba(91,74,138,.18)}.gros-bouton:hover{transform:translateY(-1px)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* v5 : graphique, carte, visites, négociation, dossier */
+.graphique{width:100%;height:auto;display:block}
+.legende{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--doux);margin-top:8px;line-height:1.4}
+.legende .pt{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+#carte-annonces{height:340px;border-radius:14px;overflow:hidden;border:1px solid var(--bord);z-index:0;background:#e9e4f5}
+.marqueur-prix{background:#fff;border:2px solid var(--violet);color:var(--violet);border-radius:999px;padding:2px 7px;font-size:11px;font-weight:800;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.25);font-family:inherit}
+.marqueur-maison{font-size:30px;line-height:1;filter:drop-shadow(0 2px 4px rgba(0,0,0,.4))}
+.leaflet-container{font-family:inherit}
+.segmente{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.segmente button{min-height:56px;border-radius:14px;border:2px solid var(--bord);background:#fff;font-size:16px;font-weight:800;color:var(--doux)}
+.segmente button.actif{border-color:var(--violet);background:var(--violet);color:#fff}
+.grand-champ{width:100%;min-height:56px;border:2px solid var(--bord);border-radius:14px;padding:12px 14px;font-size:17px;font-family:inherit;background:#fff;color:var(--texte);margin:6px 0 10px}
+label.lib-champ{font-size:13px;font-weight:700;color:var(--doux)}
+.visite-ligne{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--bord);font-size:14.5px}
+.visite-ligne button{background:none;border:0;font-size:20px;min-width:44px;min-height:44px;color:var(--doux)}
+.badge-type{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800;background:#e7f0e4;color:#2e6b34}
+.badge-type.offre{background:#fdeeda;color:#9a5a12}
+.alerte-baisse{background:#e9f7ee;border:1.5px solid #8fd0a5;border-radius:14px;padding:12px 14px;margin-bottom:10px;font-size:14.5px;line-height:1.5}
+.avis-rythme{border-radius:14px;padding:13px 15px;font-size:15px;line-height:1.55;margin-top:12px;background:#f3effc}
+.avis-rythme.bon{background:#e9f7ee}.avis-rythme.faible{background:#fff4e5}
+.nego-resultat{font-size:34px;font-weight:800;text-align:center;margin:8px 0 2px}
+.plancher{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.plancher .chiffre{margin:0}
+.avertissement{background:#fdecec;border:1.5px solid #e8a0a0;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.55;margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -298,6 +325,14 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.14)}
         <tbody></tbody>
       </table>
     </div>
+
+    <div class="carte">
+      <h2>🤝 Simulateur de négociation</h2>
+      <p class="texte">Un acheteur fait une offre ? Entre-la ici : tu vois tout de suite ce qu’il resterait en juillet, et jusqu’où tu peux descendre sans mettre le plan en danger.</p>
+      <label class="lib-champ" for="nego-offre">Offre de l’acheteur (€)</label>
+      <input class="grand-champ" id="nego-offre" inputmode="numeric" placeholder="ex. 185 000">
+      <div id="nego-resultat"></div>
+    </div>
   </section>
 
   <!-- COMPARABLES -->
@@ -307,6 +342,13 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.14)}
       <p class="texte">On recense les maisons <b>à vendre, plus de 100 m², sans jardin</b> ou avec une petite cour de moins de 15 m², à <b>Beaurains, Achicourt, Sainte-Catherine et Saint-Nicolas</b>. Tous les états, même avec travaux. Pas de construction neuve, pas de terrain, pas de viager.</p>
       <p class="texte">Si la même maison apparaît sur plusieurs sites, elle n’a qu’<b>une seule fiche</b>, avec tous ses liens, et on garde le prix le plus bas. L’historique des prix n’est jamais effacé. Les étoiles disent à quel point la maison ressemble à celle de Jenn : commune, surface, extérieur, état, DPE.</p>
       <p class="petit" id="comp-resume"></p>
+    </div>
+    <div class="carte">
+      <h2>📈 Évolution des prix suivis</h2>
+      <p class="petit">Chaque ligne : une annonce comparable, de sa publication (ou de sa détection) à aujourd’hui. La ligne pointillée violette, c’est le prix conseillé pour la maison de Jenn, recalculé en direct. Une ligne qui descend = un vendeur qui lâche du lest.</p>
+      <div id="alertes-prix"></div>
+      <div id="graphique-prix"><p class="petit">Chargement du graphique…</p></div>
+      <div class="legende" id="graphique-legende"></div>
     </div>
     <div class="filtres" id="filtres-commune"></div>
     <div class="tris" id="tris" role="group" aria-label="Trier les annonces">
@@ -327,6 +369,13 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.14)}
     </div>
     <p class="petit">📍 Distance approximative depuis la maison de Jenn, 22 rue Pierre Curie à Beaurains, jusqu’au centre de la commune de l’annonce.</p>
     <div id="liste-biens"><div class="carte vide"><img class="illus-vide" src="icon-192.png" alt="Petite maison avec un arbre"><p class="texte">Chargement des annonces depuis le tableau…</p></div></div>
+
+    <div class="carte">
+      <h2>🗺️ Carte des annonces</h2>
+      <p class="petit">🏠 = la maison de Jenn, 22 rue Pierre Curie. Les autres marqueurs sont placés au <b>centre de leur commune</b> (position approximative, l’adresse exacte des annonces n’est pas toujours connue), avec leur prix affiché.</p>
+      <div id="carte-annonces"><p class="petit" style="padding:14px">Chargement de la carte…</p></div>
+      <div id="carte-repli"></div>
+    </div>
 
     <div class="carte">
       <h2>Ventes réelles (DVF)</h2>
@@ -400,6 +449,34 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.14)}
       <div id="checklist"></div>
       <a class="bouton secondaire" href="https://drive.google.com/drive/folders/10D_Zw24dwWDZH3dMmxi-duklauJrbbfP" target="_blank" rel="noopener">📁 Dossier Drive Projet Achicourt – Beaurains</a>
       <a class="bouton secondaire" href="https://docs.google.com/spreadsheets/d/13wq2JpZyrYdGA7OibZ52yJu9It6Ofu9tIdXwbG_c7b8/edit" target="_blank" rel="noopener">📊 Tableau Google des comparables</a>
+    </div>
+    <div class="carte">
+      <h2>👀 Visites et offres</h2>
+      <p class="texte">Note chaque visite et chaque offre dès la mise en vente. L’appli suit le rythme et te dit si tu es dans les temps pour l’objectif : <b>une offre sérieuse avant fin février 2027</b>.</p>
+      <div id="visites-stats"></div>
+      <div class="segmente" id="visite-type">
+        <button data-type="visite" class="actif">👀 Visite</button>
+        <button data-type="offre">💶 Offre</button>
+      </div>
+      <label class="lib-champ" for="visite-date">Date</label>
+      <input class="grand-champ" type="date" id="visite-date">
+      <div id="visite-montant-zone" style="display:none">
+        <label class="lib-champ" for="visite-montant">Montant de l’offre (€)</label>
+        <input class="grand-champ" id="visite-montant" inputmode="numeric" placeholder="ex. 188 000">
+      </div>
+      <label class="lib-champ" for="visite-note">Note courte (optionnel)</label>
+      <input class="grand-champ" id="visite-note" placeholder="ex. couple avec 2 enfants, très intéressés">
+      <button class="bouton" id="btn-visite">➕ Ajouter</button>
+      <div id="visites-liste"></div>
+      <p class="petit">Gardé sur ce téléphone uniquement.</p>
+    </div>
+
+    <div class="carte">
+      <h2>📂 Dossier acheteur en un clic</h2>
+      <div class="avertissement">⚠️ <b>Ne partage jamais le lien de cette appli à un acheteur</b> : il contient vos chiffres privés du simulateur. Le dossier ci-dessous, lui, ne contient <b>que les infos de la maison</b> : copie-le ou partage-le, c’est fait pour ça.</div>
+      <div class="annonce-texte" id="dossier-texte"></div>
+      <button class="bouton" id="btn-dossier-copier">📋 Copier le dossier acheteur</button>
+      <button class="bouton secondaire" id="btn-dossier-partager">📤 Partager le dossier</button>
     </div>
   </section>
 
@@ -482,7 +559,7 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.14)}
     </div>
   </section>
 
-  <div class="version">Vente Beaurains · version 4 · 17 décembre 2026<br>Données : tableau Google partagé, lu en direct. Lien à garder entre nous.</div>
+  <div class="version">Vente Beaurains · version 5 · 17 décembre 2026<br>Données : tableau Google partagé, lu en direct. Lien à garder entre nous.</div>
 </main>
 
 <div class="fiche" id="fiche" role="dialog" aria-modal="true"></div>
@@ -571,6 +648,7 @@ const esc = s => String(s||"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;"
 /* ---------- Navigation ---------- */
 function aller(vue){
   document.querySelectorAll(".vue").forEach(v=>v.classList.toggle("actif", v.id==="vue-"+vue));
+  if(vue==="comparables" && typeof initCarte==="function") setTimeout(initCarte,60);
   document.querySelectorAll("nav button[data-vue]").forEach(b=>b.classList.toggle("actif", b.dataset.vue===vue));
   window.scrollTo({top:0,behavior:"smooth"});
 }
@@ -664,6 +742,7 @@ function majSimu(){
   $("#sim-scenarios").querySelectorAll("tr[data-prix]").forEach(tr=>tr.addEventListener("click",()=>{
     simu.prix = +tr.dataset.prix; sauverSimu(); majSimu();
   }));
+  if(window.__v5pret){ rendreNegociation(); rendreDossier(); }
 }
 ["acc-curseur","sim-curseur"].forEach(id=>{
   document.getElementById(id).addEventListener("input", e=>{
@@ -809,7 +888,15 @@ function detecterNouveautes(){
     Object.keys(actuel).forEach(cle=>{
       const a=actuel[cle], b=avant[cle];
       if(!b) changements.push((a.statut==="DVF"?"Nouvelle vente réelle : ":"Nouvelle annonce : ")+a.commune+" "+a.surface+" m² à "+eur(a.prix));
-      else if(a.prix&&b.prix&&a.prix!==b.prix) changements.push((a.prix<b.prix?"Baisse":"Hausse")+" de prix : "+a.commune+" "+a.surface+" m², "+eur(b.prix)+" → "+eur(a.prix));
+      else if(a.prix&&b.prix&&a.prix!==b.prix){
+        const baisse=a.prix<b.prix;
+        changements.push((baisse?"📉 BAISSE":"📈 Hausse")+" de prix : "+a.commune+" "+a.surface+" m², "+eur(b.prix)+" → "+eur(a.prix)+" ("+(baisse?"−":"+")+eur(Math.abs(a.prix-b.prix))+")");
+        if(baisse){
+          let hist=[]; try{hist=JSON.parse(localStorage.getItem("vb-baisses")||"[]");}catch(e){}
+          hist.unshift({date:new Date().toISOString().slice(0,10),commune:a.commune,surface:a.surface,avant:b.prix,apres:a.prix});
+          try{localStorage.setItem("vb-baisses",JSON.stringify(hist.slice(0,20)));}catch(e){}
+        }
+      }
       else if(a.statut!==b.statut) changements.push("Statut changé : "+a.commune+" "+a.surface+" m², "+a.statut);
     });
     Object.keys(avant).forEach(cle=>{
@@ -817,7 +904,8 @@ function detecterNouveautes(){
     });
   }
   if(changements.length){
-    if(typeof montrerNotif==="function") montrerNotif("🏡 Vente Beaurains : du nouveau", changements.slice(0,3).join(" · ")+(changements.length>3?" · et "+(changements.length-3)+" autre(s)":""));
+    const baisseNotif = changements.find(c=>c.includes("BAISSE"));
+    if(typeof montrerNotif==="function") montrerNotif(baisseNotif?"📉 Baisse de prix sur une comparable !":"🏡 Vente Beaurains : du nouveau", changements.slice(0,3).join(" · ")+(changements.length>3?" · et "+(changements.length-3)+" autre(s)":""));
     $("#nouveautes").innerHTML = '<div class="bandeau"><b>🔔 Nouveau depuis ta dernière visite</b><ul>'
       + changements.map(c=>"<li>"+esc(c)+"</li>").join("")
       + '</ul><button id="btn-vu">C’est noté</button></div>';
@@ -844,7 +932,7 @@ async function synchroniser(){
     ventes = d.filter(v=>v["Commune et adresse exacte"]);
     derniereMaj = Date.now();
     try{localStorage.setItem("vb-cache",JSON.stringify({biens,ventes,derniereMaj}));}catch(e){}
-    rendreBiens(); rendreDVF(); detecterNouveautes(); majIndicateur(false); if(typeof rendreAnnonce==="function") rendreAnnonce();
+    rendreBiens(); rendreDVF(); detecterNouveautes(); majIndicateur(false); if(window.__v5pret) rendreV5(); if(typeof rendreAnnonce==="function") rendreAnnonce();
   }catch(e){
     majIndicateur(true);
   }
@@ -1192,6 +1280,7 @@ function rendreAnnonce(){
     const inp=$(sel);
     if(inp && document.activeElement!==inp) inp.value=annonce.champs[cle]||"";
   });
+  if(window.__v5pret) rendreDossier();
   /* checklist photos */
   $("#ann-photos").innerHTML = PHOTOS_CHECK.map((d,i)=>
     '<label class="check'+(annonce.photos.includes(i)?" fait":"")+'"><input type="checkbox" data-photo="'+i+'" '+(annonce.photos.includes(i)?"checked":"")+'><span>'+esc(d)+'</span></label>'
@@ -1216,6 +1305,246 @@ document.querySelectorAll("[data-copier]").forEach(b=>b.addEventListener("click"
   if(el) copierTexte(el.textContent,b);
 }));
 rendreAnnonce();
+
+
+/* ---------- v5 : graphique, carte, visites, négociation, dossier ---------- */
+const COULEURS=["#5b4a8a","#c96f4a","#7d9b76","#2e8b57","#d9822b","#3a7ca5","#b0527a","#8a6d3b","#4a6fa5","#7a4a8a","#a55a3a","#3a8a7d","#6b7c3a","#94524a"];
+function pointsPrix(b){
+  const actuel=num(b["Prix de vente actuel affiché"]); if(!actuel) return null;
+  const initial=num(b["Prix de vente initial affiché"])||actuel;
+  const p=datePublication(b);
+  const debut=p?p.date:new Date();
+  return {debut, initial, actuel, aujourd:new Date()};
+}
+function rendreGraphique(){
+  const zone=$("#graphique-prix"); if(!zone) return;
+  const series=biens.map((b,i)=>({b,i,pts:pointsPrix(b)})).filter(x=>x.pts);
+  if(!series.length){ zone.innerHTML='<p class="petit">Pas encore de données de prix.</p>'; return; }
+  const conseil=(typeof donneesMarche==="function")?donneesMarche().conseil:null;
+  let tMin=Math.min(...series.map(x=>x.pts.debut.getTime()));
+  const tMax=Date.now();
+  if(tMax-tMin<30*86400000) tMin=tMax-30*86400000;
+  const prixTous=series.flatMap(x=>[x.pts.initial,x.pts.actuel]).concat(conseil?[conseil]:[]);
+  let pMin=Math.min(...prixTous), pMax=Math.max(...prixTous);
+  const marge=(pMax-pMin)*0.08||10000; pMin-=marge; pMax+=marge;
+  const W=640,H=340,G=64,D=14,HT=16,B=34;
+  const X=t=>G+(t-tMin)/(tMax-tMin)*(W-G-D);
+  const Y=p=>HT+(pMax-p)/(pMax-pMin)*(H-HT-B);
+  const fmtD=t=>new Date(t).toLocaleDateString("fr-FR",{month:"short",year:"2-digit"});
+  let svg='<svg class="graphique" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Graphique d’évolution des prix des annonces comparables">';
+  [0,0.25,0.5,0.75,1].forEach(k=>{
+    const p=pMin+(pMax-pMin)*k, y=Y(p);
+    svg+='<line x1="'+G+'" y1="'+y+'" x2="'+(W-D)+'" y2="'+y+'" stroke="#e4ddf2" stroke-width="1"/>'
+       + '<text x="'+(G-6)+'" y="'+(y+4)+'" text-anchor="end" font-size="12" fill="#6f6790">'+Math.round(p/1000)+' k€</text>';
+  });
+  [0,0.5,1].forEach(k=>{
+    const t=tMin+(tMax-tMin)*k;
+    svg+='<text x="'+X(t)+'" y="'+(H-10)+'" text-anchor="middle" font-size="12" fill="#6f6790">'+fmtD(t)+'</text>';
+  });
+  if(conseil){
+    svg+='<line x1="'+G+'" y1="'+Y(conseil)+'" x2="'+(W-D)+'" y2="'+Y(conseil)+'" stroke="#5b4a8a" stroke-width="2.5" stroke-dasharray="8 6"/>'
+       + '<text x="'+(W-D)+'" y="'+(Y(conseil)-7)+'" text-anchor="end" font-size="13" font-weight="800" fill="#5b4a8a">Prix conseillé Jenn : '+eur(conseil)+'</text>';
+  }
+  series.forEach((x,idx)=>{
+    const c=COULEURS[idx%COULEURS.length], p=x.pts;
+    const ep=x.b.Commune==="Beaurains"?3.2:2;
+    svg+='<polyline fill="none" stroke="'+c+'" stroke-width="'+ep+'" stroke-linejoin="round" points="'
+      + X(p.debut.getTime())+','+Y(p.initial)+' '+X(tMax)+','+Y(p.actuel)+'"/>'
+      + '<circle cx="'+X(p.debut.getTime())+'" cy="'+Y(p.initial)+'" r="3.5" fill="'+c+'"/>'
+      + '<circle cx="'+X(tMax)+'" cy="'+Y(p.actuel)+'" r="4" fill="'+c+'"/>';
+  });
+  svg+='</svg>';
+  zone.innerHTML=svg;
+  $("#graphique-legende").innerHTML=series.map((x,idx)=>
+    '<span><span class="pt" style="background:'+COULEURS[idx%COULEURS.length]+'"></span>'
+    +esc(x.b.Commune)+' '+esc(x.b["Superficie habitable (m²)"]||"?")+' m² · '+eur(x.pts.actuel)
+    +(x.pts.initial!==x.pts.actuel?' (départ '+eur(x.pts.initial)+')':'')+'</span>').join("");
+  /* alertes baisses connues sur ce téléphone */
+  let hist=[]; try{hist=JSON.parse(localStorage.getItem("vb-baisses")||"[]");}catch(e){}
+  $("#alertes-prix").innerHTML=hist.length
+    ? hist.slice(0,3).map(h=>'<div class="alerte-baisse">📉 <b>Baisse détectée le '+esc(new Date(h.date+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long"}))+'</b> : '
+      +esc(h.commune)+' '+esc(h.surface)+' m², '+eur(h.avant)+' → <b>'+eur(h.apres)+'</b></div>').join("")
+    : "";
+}
+
+/* carte Leaflet, repli propre si CDN indisponible */
+let carteLeaflet=null, marqueurs=[];
+function initCarte(){
+  const zone=$("#carte-annonces"); if(!zone) return;
+  if(typeof L==="undefined"){
+    zone.innerHTML='<p class="petit" style="padding:14px">Carte indisponible hors-ligne ou CDN bloqué. Distances approximatives depuis la maison :</p>';
+    $("#carte-repli").innerHTML=biens.map(b=>{
+      const d=distanceKm(b.Commune);
+      return '<div class="visite-ligne"><span>'+esc(b.Commune)+' '+esc(b["Superficie habitable (m²)"]||"?")+' m²</span><span><b>'+eur(num(b["Prix de vente actuel affiché"]))+'</b>'+(d!==null?' · ~'+d.toFixed(1).replace(".",",")+' km':'')+'</span></div>';
+    }).join("");
+    return;
+  }
+  if(!carteLeaflet){
+    carteLeaflet=L.map("carte-annonces",{scrollWheelZoom:false}).setView([MAISON.lat,MAISON.lon],12);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(carteLeaflet);
+  }
+  marqueurs.forEach(m=>m.remove()); marqueurs=[];
+  const maison=L.marker([MAISON.lat,MAISON.lon],{icon:L.divIcon({className:"",html:'<div class="marqueur-maison">🏠</div>',iconSize:[34,34],iconAnchor:[17,30]})})
+    .addTo(carteLeaflet).bindPopup("<b>🏠 Maison de Jenn</b><br>22 rue Pierre Curie, Beaurains<br>117 m² · prix du curseur : "+eur(simu.prix));
+  marqueurs.push(maison);
+  const parCommune={};
+  biens.forEach(b=>{
+    const c=CENTRES[b.Commune]; if(!c) return;
+    const n=parCommune[b.Commune]=(parCommune[b.Commune]||0)+1;
+    /* léger décalage en spirale autour du centre commune, position approximative assumée */
+    const ang=n*2.4, r=0.0016*Math.ceil(n/2);
+    const lat=c.lat+Math.cos(ang)*r, lon=c.lon+Math.sin(ang)*r*1.4;
+    const prix=num(b["Prix de vente actuel affiché"]);
+    const m=L.marker([lat,lon],{icon:L.divIcon({className:"",html:'<div class="marqueur-prix">'+(prix?Math.round(prix/1000)+" k€":"?")+'</div>',iconSize:[56,24],iconAnchor:[28,12]})})
+      .addTo(carteLeaflet)
+      .bindPopup("<b>"+esc(b.Commune)+" · "+esc(b["Superficie habitable (m²)"]||"?")+" m²</b><br>"+eur(prix)
+        +(num(b["Prix au m² habitable"])?" · "+eur(num(b["Prix au m² habitable"]))+"/m²":"")
+        +"<br>"+esc(texteDate(b))+"<br><span style='color:#6f6790'>Position approximative : centre de "+esc(b.Commune)+"</span>");
+    marqueurs.push(m);
+  });
+  const limites=L.latLngBounds(marqueurs.map(m=>m.getLatLng()));
+  carteLeaflet.fitBounds(limites.pad(0.12));
+  setTimeout(()=>carteLeaflet.invalidateSize(),80);
+}
+
+/* visites et offres, local */
+let visites=[]; try{visites=JSON.parse(localStorage.getItem("vb-visites")||"[]");}catch(e){}
+let visiteType="visite";
+function sauverVisites(){ try{localStorage.setItem("vb-visites",JSON.stringify(visites));}catch(e){} }
+function rendreVisites(){
+  const stats=$("#visites-stats"); if(!stats) return;
+  const nbV=visites.filter(v=>v.type==="visite").length;
+  const offres=visites.filter(v=>v.type==="offre");
+  const meilleure=offres.length?Math.max(...offres.map(v=>v.montant||0)):null;
+  const limite=new Date(2027,1,28);
+  const joursLimite=Math.ceil((limite-Date.now())/86400000);
+  let rythme=null;
+  if(visites.length){
+    const debut=Math.min(...visites.map(v=>new Date(v.date+"T12:00:00").getTime()));
+    const semaines=Math.max(1,(Date.now()-debut)/604800000);
+    rythme=nbV/semaines;
+  }
+  stats.innerHTML='<div class="chiffres">'
+    +'<div class="chiffre"><div class="val">'+nbV+'</div><div class="lib">visites notées'+(rythme!==null?' · '+rythme.toFixed(1).replace(".",",")+' / semaine':'')+'</div></div>'
+    +'<div class="chiffre"><div class="val">'+offres.length+'</div><div class="lib">offres reçues'+(meilleure?' · meilleure : '+eur(meilleure):'')+'</div></div>'
+    +'</div>';
+  let avis="";
+  if(!visites.length) avis='<div class="avis-rythme">⏳ Pas encore de visite notée. Objectif : une offre sérieuse avant le <b>28 février 2027</b> ('+(joursLimite>0?"dans "+joursLimite+" jours":"date dépassée")+'). Dès la mise en vente en janvier, vise au moins 2 visites par semaine les premières semaines.</div>';
+  else if(offres.length) avis='<div class="avis-rythme bon">🎉 '+offres.length+' offre(s) reçue(s), meilleure à <b>'+eur(meilleure)+'</b>. Compare-la au plancher dans le simulateur de négociation avant de répondre.</div>';
+  else if(rythme!==null&&rythme<1) avis='<div class="avis-rythme faible">🟠 Rythme faible : moins d’1 visite par semaine et aucune offre. Si ça dure 2 semaines, baisse le prix affiché ou refais les photos — la date limite du 28 février 2027 approche ('+joursLimite+' jours).</div>';
+  else avis='<div class="avis-rythme bon">🟢 Rythme correct : '+rythme.toFixed(1).replace(".",",")+' visite(s) par semaine. Continue, et note chaque retour d’acheteur en note courte.</div>';
+  stats.innerHTML+=avis;
+  const liste=[...visites].sort((a,b)=>b.date.localeCompare(a.date));
+  $("#visites-liste").innerHTML=liste.length?liste.map(v=>
+    '<div class="visite-ligne"><span><span class="badge-type'+(v.type==="offre"?" offre":"")+'">'+(v.type==="offre"?"💶 Offre":"👀 Visite")+'</span> '
+    +esc(new Date(v.date+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"}))
+    +(v.type==="offre"&&v.montant?' · <b>'+eur(v.montant)+'</b>':'')
+    +(v.note?'<br><span class="petit">'+esc(v.note)+'</span>':'')
+    +'</span><button data-suppr="'+v.id+'" aria-label="Supprimer">🗑️</button></div>').join("")
+    :'<p class="petit">Rien pour le moment. Première visite = premier ajout ici.</p>';
+  $("#visites-liste").querySelectorAll("[data-suppr]").forEach(b=>b.addEventListener("click",()=>{
+    visites=visites.filter(v=>v.id!==+b.dataset.suppr); sauverVisites(); rendreVisites();
+  }));
+}
+document.querySelectorAll("#visite-type [data-type]").forEach(b=>b.addEventListener("click",()=>{
+  visiteType=b.dataset.type;
+  document.querySelectorAll("#visite-type [data-type]").forEach(x=>x.classList.toggle("actif",x===b));
+  $("#visite-montant-zone").style.display=visiteType==="offre"?"block":"none";
+}));
+(function(){ const d=$("#visite-date"); if(d) d.value=new Date().toISOString().slice(0,10); })();
+$("#btn-visite").addEventListener("click",()=>{
+  const date=$("#visite-date").value||new Date().toISOString().slice(0,10);
+  const montant=visiteType==="offre"?num($("#visite-montant").value):null;
+  if(visiteType==="offre"&&!montant){ $("#visite-montant").focus(); return; }
+  visites.push({id:Date.now(),date,type:visiteType,montant,note:$("#visite-note").value.trim()});
+  sauverVisites();
+  $("#visite-note").value=""; $("#visite-montant").value="";
+  rendreVisites();
+});
+
+/* négociation */
+function rendreNegociation(){
+  const zone=$("#nego-resultat"); if(!zone) return;
+  const totalCharges=simu.postes.filter(p=>p.actif).reduce((s,p)=>s+p.montant,0);
+  const plancherZero=totalCharges;
+  const plancherConfort=totalCharges+15000;
+  const offre=num($("#nego-offre").value);
+  let html='<div class="plancher">'
+    +'<div class="chiffre"><div class="val">'+eur(plancherZero)+'</div><div class="lib">plancher absolu : en dessous, tout n’est pas payé en juillet</div></div>'
+    +'<div class="chiffre"><div class="val">'+eur(plancherConfort)+'</div><div class="lib">plancher confortable : il reste 15 000 € de réserve</div></div></div>';
+  if(offre){
+    const {reste}=calcul(offre);
+    const ecart=offre-simu.prix;
+    html='<div class="nego-resultat" style="color:'+(reste<0?"var(--rouge)":reste<8000?"var(--orange)":"var(--vert)")+'">'+eur(reste)+'</div>'
+      +'<p class="texte" style="text-align:center">resteraient en juillet avec une offre à <b>'+eur(offre)+'</b><br>'
+      +'<span class="petit">'+(ecart<0?"Soit "+eur(-ecart)+" sous le prix du curseur ("+eur(simu.prix)+").":ecart>0?"Soit "+eur(ecart)+" au-dessus du prix du curseur.":"Égale au prix du curseur.")+'</span></p>'
+      +'<div class="avis-rythme '+(reste<0?"faible":reste<15000?"":"bon")+'">'
+      +(reste<0?"⚠️ <b>À refuser ou à renégocier</b> : il manquerait "+eur(-reste)+" pour tout payer. Contre-propose au moins "+eur(plancherZero)+"."
+        :reste<8000?"🟠 Acceptable seulement si le calendrier l’exige : tout est payé mais la marge est mince. Essaie de remonter vers "+eur(plancherConfort)+"."
+        :reste<15000?"🟢 Offre tenable : tout est payé avec une réserve correcte. Une contre-proposition vers "+eur(plancherConfort)+" serait plus confortable."
+        :"🎉 Belle offre : tout est payé et il reste une vraie réserve. Ne la laisse pas filer pour quelques milliers d’euros.")
+      +'</div>'+html;
+  }
+  zone.innerHTML=html;
+}
+$("#nego-offre").addEventListener("input",rendreNegociation);
+
+/* dossier acheteur : aucun chiffre privé */
+function texteDossier(){
+  const c=annonce.champs;
+  const lignes=[
+    "DOSSIER ACHETEUR — Maison de ville 117 m² à Beaurains (62217), aux portes d’Arras",
+    "Prix affiché : "+eur(simu.prix)+" ("+eur(Math.round(simu.prix/SURFACE_JENN))+"/m²), vente sans agence, aucun frais d’agence pour l’acheteur.",
+    "",
+    "LA MAISON",
+    "• 117 m² habitables, maison de ville des années 1940, bon état général, habitable de suite",
+    "• Peintures refaites partout",
+    "• Combles isolés, placo à finir : une pièce supplémentaire à créer",
+    "• Cour intime d’environ 9 m², pas de jardin (entretien extérieur quasi nul)",
+    "• Cuisine fonctionnelle, plaque électrique à induction, à rafraîchir à votre goût",
+    "• Chauffage au gaz, chaudière haut de gamme "+(c.chaudiere?"de "+c.chaudiere:"très récente"),
+    c.chambres?"• "+c.chambres+" chambre(s)":"• Nombre de chambres : à confirmer",
+    c.sdb?"• "+c.sdb+" salle(s) de bain / d’eau":"• Salles de bain / d’eau : à confirmer",
+    "",
+    "DIAGNOSTICS ET CHARGES",
+    "• DPE : "+(c.dpe?c.dpe:"à confirmer (diagnostic en cours)"),
+    "• Taxe foncière : "+(c.taxe?c.taxe+" €/an":"à confirmer"),
+    "• Petite copropriété de 2 lots, charges : "+(c.charges?"environ "+c.charges+" €/an":"à confirmer"),
+    "• Règlement de copropriété et derniers procès-verbaux fournis avant le compromis",
+    "",
+    "L’EMPLACEMENT, TOUT À PIED",
+    "• Gare d’Arras à 2,9 km : environ 7 min en voiture, 10 min à vélo, TGV direct Paris en 49 à 51 min",
+    "• Parc Jules Verne dans la même rue, environ 4 min à pied",
+    "• Écoles à environ 500 à 650 m, pharmacie à environ 350 m, mairie à environ 500 m",
+    "• Boulangerie à environ 1 km, Carrefour Market à environ 1,4 km, Grand-Place d’Arras à environ 3,5 km",
+    "• Bus Artis ligne 4, arrêt Mairie de Beaurains, direction gare d’Arras",
+    "",
+    "DÉLAIS SOUHAITÉS",
+    "• Compromis au printemps 2027, acte chez le notaire en juin 2027 (à discuter selon votre calendrier et votre prêt)",
+    "",
+    "Visites sur demande, réponse rapide. Vente entre particuliers, en toute transparence."
+  ];
+  return lignes.join("\n");
+}
+function rendreDossier(){
+  const el=$("#dossier-texte"); if(el) el.textContent=texteDossier();
+}
+$("#btn-dossier-copier").addEventListener("click",e=>copierTexte(texteDossier(),e.currentTarget));
+$("#btn-dossier-partager").addEventListener("click",async e=>{
+  const texte=texteDossier();
+  if(navigator.share){ try{ await navigator.share({title:"Dossier acheteur — maison 117 m² à Beaurains",text:texte}); return; }catch(err){ if(err&&err.name==="AbortError") return; } }
+  copierTexte(texte,e.currentTarget);
+});
+
+function rendreV5(){
+  rendreGraphique();
+  if(document.getElementById("vue-comparables").classList.contains("actif")) initCarte();
+  rendreVisites();
+  rendreNegociation();
+  rendreDossier();
+}
+window.__v5pret=true;
+rendreV5();
 
 /* ---------- Notifications ---------- */
 const NOTIF_ICON = "icon-192.png";
