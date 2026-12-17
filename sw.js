@@ -1,5 +1,7 @@
-const VERSION = "vente-beaurains-v5";
-const FICHIERS = ["./", "./index.html", "./manifest.json", "./icon.svg", "./icon-192.png", "./icon-512.png", "./badge-96.png"];
+const VERSION = "vente-beaurains-v6";
+const FICHIERS = ["./", "./index.html", "./manifest.json", "./icon.svg", "./icon-192.png", "./icon-512.png", "./badge-96.png",
+  "./photos/063777a72c.svg", "./photos/68849b9f4e.svg", "./photos/6e28ef5eab.svg", "./photos/92f9eec1fb.svg",
+  "./photos/9cf97ae438.svg", "./photos/a97bbc919f.svg", "./photos/d60d2ba34d.svg"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FICHIERS)).then(() => self.skipWaiting()));
 });
@@ -19,14 +21,17 @@ self.addEventListener("fetch", e => {
     }).catch(() => caches.match("./index.html")));
     return;
   }
-  e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
+  e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(rep => {
+    if (rep.ok && url.origin === self.location.origin) {
+      const copie = rep.clone();
+      caches.open(VERSION).then(c => c.put(e.request, copie));
+    }
+    return rep;
+  })));
 });
 
-/* Push appli fermée : prêt côté appli. L'envoi passera par Firebase
-   (projet jenn-nico) via Apps Script, clé privée uniquement dans les
-   propriétés du script, jamais dans GitHub. Branchement serveur restant :
-   enregistrer l'abonnement de cette appli et déclencher l'envoi quand
-   le tableau Google change. */
+/* Push appli fermée : aucun branchement serveur en place dans cette version.
+   Le gestionnaire ci-dessous ne sert que si un envoi push est un jour branché. */
 self.addEventListener("push", e => {
   let titre = "🏡 Vente Beaurains : du nouveau";
   let corps = "Le tableau des comparables a été mis à jour.";
@@ -37,7 +42,7 @@ self.addEventListener("push", e => {
     if (d.notification) { titre = d.notification.title || titre; corps = d.notification.body || corps; }
   } catch (err) { if (e.data) corps = e.data.text() || corps; }
   e.waitUntil(self.registration.showNotification(titre, {
-    body: corps, icon: "./icon-192.png", badge: "./badge-96.png", tag: "vente-beaurains", renotify: true,
+    body: corps, icon: "./icon-192.png", badge: "./badge-96.png", tag: "vente-beaurains",
     data: { url: "./index.html#comparables" }
   }));
 });
