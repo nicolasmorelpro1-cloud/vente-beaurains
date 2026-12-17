@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vente Beaurains</title>
+<meta name="description" content="Suivi de la vente de la maison de Beaurains : comparables en direct, simulateur « il nous reste combien en juillet », fiche maison et calendrier.">
+<meta name="theme-color" content="#5b4a8a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Beaurains">
+<style>
+:root{
+  --violet:#5b4a8a; --violet2:#7a66b8; --terra:#c96f4a; --sauge:#7d9b76;
+  --fond:#f6f3fb; --carte:#ffffff; --texte:#2b2540; --doux:#6f6790; --bord:#e4ddf2;
+  --vert:#2e8b57; --orange:#d9822b; --rouge:#c0392b;
+  --ombre:0 4px 18px rgba(91,74,138,.13); --r:18px;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Inter,Arial,sans-serif;background:var(--fond);color:var(--texte);padding-bottom:86px}
+h1,h2,h3{font-family:inherit;margin:0}
+button{font-family:inherit;cursor:pointer}
+a{color:var(--violet)}
+header{background:linear-gradient(135deg,var(--violet),var(--violet2) 60%,var(--terra));color:#fff;padding:20px 18px 16px;border-radius:0 0 26px 26px}
+header h1{font-size:26px;font-weight:800;letter-spacing:.2px}
+header .sous{opacity:.92;font-size:14px;margin-top:3px}
+.maj{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.18);border-radius:999px;padding:5px 12px;font-size:12.5px;margin-top:12px}
+.maj .point{width:9px;height:9px;border-radius:50%;background:#7ee2a8;box-shadow:0 0 0 3px rgba(126,226,168,.3)}
+.maj.hors .point{background:#f5c542;box-shadow:0 0 0 3px rgba(245,197,66,.3)}
+main{padding:16px 14px 8px;max-width:640px;margin:0 auto}
+.vue{display:none}.vue.actif{display:block;animation:fondu .25s ease}
+@keyframes fondu{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.carte{background:var(--carte);border:1px solid var(--bord);border-radius:var(--r);box-shadow:var(--ombre);padding:16px;margin-bottom:14px}
+.carte h2{font-size:18px;font-weight:800;margin-bottom:8px}
+.carte h3{font-size:15.5px;font-weight:800;margin:14px 0 6px}
+.petit{font-size:13px;color:var(--doux);line-height:1.5}
+.texte{font-size:14.5px;line-height:1.55}
+.bandeau{background:#fff4e5;border:1.5px solid #f0c98a;border-radius:var(--r);padding:14px 16px;margin-bottom:14px;font-size:14px;line-height:1.5}
+.bandeau b{color:#9a5a12}
+.bandeau ul{margin:8px 0 4px;padding-left:18px}
+.bandeau button{margin-top:8px;background:var(--terra);color:#fff;border:0;border-radius:999px;padding:8px 16px;font-weight:700;font-size:13.5px}
+/* Simulateur */
+.simu-hero{text-align:center}
+.simu-hero .label{font-size:14px;color:var(--doux);font-weight:700;text-transform:uppercase;letter-spacing:.6px}
+.prix-vente{font-size:44px;font-weight:900;color:var(--violet);line-height:1.1;margin:2px 0}
+.reste-label{font-size:15px;color:var(--doux);margin-top:10px}
+.reste{font-size:56px;font-weight:900;line-height:1.05;transition:color .3s}
+.reste.confort{color:var(--vert)} .reste.ok{color:#4c9a6c} .reste.serre{color:var(--orange)} .reste.negatif{color:var(--rouge)}
+.reste-mot{font-size:14px;font-weight:700;margin-top:2px}
+.curseur-zone{padding:6px 2px 0}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:999px;outline:none;margin:26px 0 4px;
+ background:linear-gradient(90deg,#b9a8e0,#7a66b8 55%,#c96f4a)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:44px;height:44px;border-radius:50%;background:#fff;border:5px solid var(--violet);box-shadow:0 4px 14px rgba(91,74,138,.45);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:36px;height:36px;border-radius:50%;background:#fff;border:5px solid var(--violet);box-shadow:0 4px 14px rgba(91,74,138,.45);cursor:pointer}
+.reperes{position:relative;height:34px;font-size:11px;color:var(--doux)}
+.reperes span{position:absolute;transform:translateX(-50%);text-align:center;white-space:nowrap}
+.reperes span::before{content:"";display:block;width:2px;height:8px;background:var(--doux);margin:0 auto 2px;opacity:.6}
+.reperes .zone-manetie{color:#9a5a12;font-weight:700}
+.reperes .zone-conseil{color:var(--vert);font-weight:800}
+.detail{margin-top:8px;border-top:1px dashed var(--bord)}
+.ligne{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid #f0ebf9;font-size:14.5px}
+.ligne .montant{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ligne.moins .montant{color:var(--terra)}
+.ligne.total{border-bottom:0;border-top:2px solid var(--bord);font-size:16px;font-weight:800;padding-top:12px}
+.ligne .desc{font-size:12px;color:var(--doux);display:block;font-weight:400}
+.ligne label{display:flex;align-items:center;gap:9px;flex:1;text-align:left}
+.ligne input[type=checkbox]{width:22px;height:22px;accent-color:var(--violet);flex:none}
+.ligne.desactive{opacity:.42}
+.ligne input[type=number]{width:96px;font-size:14.5px;font-weight:800;text-align:right;border:1.5px solid var(--bord);border-radius:10px;padding:6px 8px;font-family:inherit;color:var(--texte)}
+.jauge{height:16px;background:#eee8f8;border-radius:999px;overflow:hidden;margin-top:12px}
+.jauge div{height:100%;border-radius:999px;transition:width .35s ease,background .35s}
+.scenarios{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.scenarios th,.scenarios td{padding:7px 6px;text-align:right;border-bottom:1px solid #f0ebf9}
+.scenarios th:first-child,.scenarios td:first-child{text-align:left}
+.scenarios tr.choisi{background:#efeafd;font-weight:800}
+.scenarios tr{cursor:pointer}
+/* Accueil */
+.chiffres{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.chiffre{background:var(--carte);border:1px solid var(--bord);border-radius:var(--r);box-shadow:var(--ombre);padding:14px;text-align:center}
+.chiffre .val{font-size:24px;font-weight:900;color:var(--violet)}
+.chiffre .lib{font-size:12.5px;color:var(--doux);margin-top:3px;line-height:1.4}
+.gros-boutons{display:grid;gap:12px}
+.gros-bouton{display:flex;align-items:center;gap:14px;text-align:left;background:var(--carte);border:1.5px solid var(--bord);border-radius:var(--r);box-shadow:var(--ombre);padding:17px;font-size:17px;font-weight:800;color:var(--texte);width:100%}
+.gros-bouton .ico{font-size:28px;flex:none}
+.gros-bouton small{display:block;font-size:13px;font-weight:400;color:var(--doux);margin-top:2px}
+.gros-bouton.principal{background:linear-gradient(135deg,var(--violet),var(--violet2));color:#fff;border:0}
+.gros-bouton.principal small{color:rgba(255,255,255,.88)}
+/* Comparables */
+.filtres{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.puce{border:1.5px solid var(--bord);background:#fff;border-radius:999px;padding:8px 14px;font-size:13.5px;font-weight:700;color:var(--doux)}
+.puce.actif{background:var(--violet);color:#fff;border-color:var(--violet)}
+select{font-family:inherit;font-size:14px;font-weight:700;border:1.5px solid var(--bord);border-radius:999px;padding:8px 12px;background:#fff;color:var(--texte)}
+.bien{overflow:hidden;padding:0}
+.bien .photo{height:170px;background:linear-gradient(135deg,var(--violet2),var(--sauge));position:relative}
+.bien .photo img{width:100%;height:100%;object-fit:cover;display:block}
+.bien .photo .ville{position:absolute;left:14px;bottom:12px;color:#fff;font-size:22px;font-weight:900;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+.bien .photo .statut{position:absolute;right:12px;top:12px;background:rgba(255,255,255,.93);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:800}
+.bien .corps{padding:14px 16px 16px}
+.bien .prix{font-size:27px;font-weight:900;color:var(--violet)}
+.bien .ppm{font-size:14px;color:var(--terra);font-weight:800}
+.bien .meta{font-size:13.5px;color:var(--doux);line-height:1.65;margin-top:5px}
+.bien .etoiles{color:#e8a13a;font-size:15px;letter-spacing:2px}
+.bien .auteur{display:inline-block;background:#efeafd;color:var(--violet);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;margin-top:8px}
+.bien .obs{font-size:13px;color:var(--doux);line-height:1.55;margin-top:8px}
+.bien .liens{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px}
+.bien .liens a{background:var(--violet);color:#fff;text-decoration:none;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:800}
+details{margin-top:10px}
+summary{font-weight:800;font-size:14px;color:var(--violet);cursor:pointer;padding:6px 0}
+/* DVF, maison, calendrier */
+.dvf-ligne{display:flex;justify-content:space-between;gap:10px;padding:11px 2px;border-bottom:1px solid #f0ebf9;font-size:14px}
+.dvf-ligne .p{font-weight:900;color:var(--violet);white-space:nowrap;text-align:right}
+.dvf-ligne.nous{background:#efeafd;border-radius:12px;padding:11px 10px;border:1.5px solid var(--violet2)}
+ul.propre{margin:6px 0;padding-left:19px;line-height:1.65;font-size:14.5px}
+.check{display:flex;gap:11px;align-items:flex-start;padding:10px 2px;border-bottom:1px solid #f0ebf9;font-size:14.5px;line-height:1.45}
+.check input{width:24px;height:24px;accent-color:var(--vert);flex:none;margin-top:1px}
+.check.fait span{text-decoration:line-through;color:var(--doux)}
+.etape{display:flex;gap:13px;padding:11px 0;border-bottom:1px solid #f0ebf9}
+.etape .quand{flex:none;width:86px;font-weight:900;color:var(--terra);font-size:13.5px;line-height:1.35}
+.etape .quoi{font-size:14.5px;line-height:1.5}
+.bouton{display:block;width:100%;text-align:center;background:var(--violet);color:#fff;border:0;border-radius:14px;padding:15px;font-size:15.5px;font-weight:800;text-decoration:none;margin-top:10px}
+.bouton.secondaire{background:#fff;color:var(--violet);border:1.5px solid var(--violet2)}
+.version{text-align:center;font-size:12px;color:var(--doux);padding:14px 0 4px;line-height:1.6}
+/* Fiche détaillée plein écran */
+.bien{cursor:pointer}
+.fiche{position:fixed;inset:0;background:var(--fond);z-index:80;overflow-y:auto;display:none}
+.fiche.ouvert{display:block;animation:fondu .25s ease}
+.fiche .photo{height:260px;background:linear-gradient(135deg,var(--violet2),var(--sauge));position:relative}
+.fiche .photo img{width:100%;height:100%;object-fit:cover;display:block}
+.fiche .fermer{position:absolute;left:14px;top:14px;background:rgba(255,255,255,.95);border:0;border-radius:999px;width:46px;height:46px;font-size:20px;font-weight:900;color:var(--violet);box-shadow:var(--ombre)}
+.fiche .corps{padding:18px 16px 40px;max-width:640px;margin:0 auto}
+.fiche .prix{font-size:36px;font-weight:900;color:var(--violet)}
+.fiche table{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:10px}
+.fiche td{padding:9px 4px;border-bottom:1px solid #eee8f8;vertical-align:top;line-height:1.45}
+.fiche td:first-child{color:var(--doux);font-weight:700;width:42%}
+.comparaison{background:#efeafd;border:1.5px solid var(--violet2);border-radius:var(--r);padding:15px;margin-top:14px;font-size:15px;line-height:1.6}
+/* Mon annonce */
+.badge-maj{display:inline-block;background:#efeafd;color:var(--violet);border:1.5px solid var(--violet2);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:800;line-height:1.4}
+.annonce-texte{white-space:pre-wrap;word-break:break-word;background:#fbf9ff;border:1.5px solid var(--bord);border-radius:14px;padding:15px;font-size:14.5px;line-height:1.62;font-family:inherit;margin:10px 0}
+.compteur{font-size:12px;color:var(--doux);font-weight:700}
+.copier{background:linear-gradient(135deg,var(--terra),#d98a5f);color:#fff;border:0;border-radius:14px;padding:14px;font-size:15px;font-weight:900;width:100%}
+.copier.ok{background:var(--vert)}
+.champs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.champ label{display:block;font-size:12.5px;font-weight:800;color:var(--doux);margin-bottom:5px}
+.champ input,.champ select{width:100%;font-family:inherit;font-size:15px;font-weight:700;border:1.5px solid var(--bord);border-radius:12px;padding:11px;background:#fff;color:var(--texte)}
+.score{font-size:42px;font-weight:900;color:var(--violet);text-align:center}
+.score-jauge{height:14px;background:#eee8f8;border-radius:999px;overflow:hidden}
+.score-jauge div{height:100%;background:linear-gradient(90deg,var(--violet2),var(--sauge));transition:width .4s}
+.titre-alt{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid #f0ebf9;font-size:15px;line-height:1.45}
+.titre-alt .rang{flex:none;background:var(--violet);color:#fff;border-radius:50%;width:27px;height:27px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px}
+.mini-copier{flex:none;background:#efeafd;color:var(--violet);border:0;border-radius:999px;padding:8px 12px;font-weight:900;font-size:12.5px}
+.faq{border-bottom:1px solid #f0ebf9;padding:4px 0 12px}
+.faq summary{font-size:15px}
+.faq .annonce-texte{font-size:14px}
+/* Navigation bas */
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--bord);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:50;box-shadow:0 -4px 18px rgba(91,74,138,.10)}
+nav button{background:none;border:0;padding:9px 2px 8px;font-size:11.5px;font-weight:700;color:var(--doux);display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button .ico{font-size:21px;line-height:1}
+nav button.actif{color:var(--violet)}
+nav button.actif .ico{transform:scale(1.15)}
+@media (max-width:380px){.reste{font-size:47px}.prix-vente{font-size:38px}}
+
+/* Identité maison + arbre, UX/UI optimisée */
+header{position:relative;overflow:hidden}
+.entete{display:flex;align-items:center;gap:15px;position:relative;z-index:1}
+.entete img{width:72px;height:72px;border-radius:20px;box-shadow:0 8px 22px rgba(0,0,0,.28);flex:none}
+.entete h1{font-size:27px}
+.illus-vide{display:block;width:150px;max-width:55%;margin:4px auto 10px;border-radius:22px}
+.vide{text-align:center;padding:22px 16px}
+button,a.bouton,.puce,select,input[type=checkbox]{transition:transform .15s ease,background .2s ease,color .2s ease,box-shadow .2s ease,opacity .2s ease}
+button:active,.puce:active,a.bouton:active{transform:scale(.975)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--terra);outline-offset:2px}
+.puce{min-height:48px;padding:11px 16px}
+select{min-height:48px}
+.bouton,.copier{min-height:52px;display:flex;align-items:center;justify-content:center}
+.gros-bouton{min-height:76px}
+.gros-bouton:active{transform:scale(.985)}
+.mini-copier{min-height:44px;padding:10px 14px}
+.bien .liens a{min-height:44px;display:inline-flex;align-items:center}
+.bandeau button{min-height:48px;padding:11px 18px}
+nav button{min-height:60px;font-size:11px}
+nav button .ico{transition:transform .2s ease}
+input[type=range]{min-height:48px;background-clip:content-box;padding:17px 0}
+input[type=range]::-webkit-slider-thumb{transition:transform .15s ease}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.14)}
+.champ input,.champ select{min-height:52px}
+.check{min-height:52px;align-items:center}
+.carte{transition:box-shadow .25s ease}
+@media (hover:hover){.carte:hover{box-shadow:0 8px 26px rgba(91,74,138,.18)}.gros-bouton:hover{transform:translateY(-1px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="entete">
+    <img src="icon-192.png" alt="Petite maison avec un arbre, logo Vente Beaurains" width="72" height="72">
+    <div>
+      <h1>Vente Beaurains</h1>
+      <div class="sous">La maison de Jenn, suivie en direct, sans prise de tête.</div>
+    </div>
+  </div>
+  <div class="maj" id="maj"><span class="point"></span><span id="maj-texte">Connexion au tableau…</span></div>
+</header>
+
+<main>
+  <div id="nouveautes"></div>
+
+  <!-- ACCUEIL -->
+  <section class="vue actif" id="vue-accueil">
+    <div class="carte simu-hero">
+      <div class="label">Si on vend à</div>
+      <div class="prix-vente" id="acc-prix">195 000 €</div>
+      <div class="curseur-zone">
+        <input type="range" id="acc-curseur" min="160000" max="220000" step="1000" value="195000" aria-label="Prix de vente">
+        <div class="reperes">
+          <span style="left:2%">160 k€</span>
+          <span class="zone-manetie" style="left:25%">170–180<br>Manetie</span>
+          <span class="zone-conseil" style="left:66.6%">195–205<br>affichage conseillé</span>
+          <span style="left:97%">220 k€</span>
+        </div>
+      </div>
+      <div class="reste-label">…il nous reste en juillet</div>
+      <div class="reste confort" id="acc-reste">— €</div>
+      <div class="reste-mot" id="acc-mot"></div>
+      <button class="bouton" data-aller="simulateur">Voir le détail ligne par ligne</button>
+    </div>
+
+    <div class="chiffres">
+      <div class="chiffre"><div class="val" id="acc-conseil">—</div><div class="lib">prix d’affichage conseillé, calculé depuis les comparables Beaurains en direct</div></div>
+      <div class="chiffre"><div class="val" id="acc-nb">—</div><div class="lib">annonces comparables suivies dans le tableau</div></div>
+    </div>
+
+    <div class="gros-boutons">
+      <button class="gros-bouton principal" data-aller="simulateur"><span class="ico">🧮</span><span>Simulateur juillet<small>« Si on vend à X, il reste Y » — curseur et détail complet</small></span></button>
+      <button class="gros-bouton" data-aller="comparables"><span class="ico">🔎</span><span>Annonces similaires<small>Photos, prix et infos des maisons en vente autour, en direct</small></span></button>
+      <button class="gros-bouton" data-aller="annonce"><span class="ico">✍️</span><span>Mon annonce<small>Textes prêts à copier, régénérés en direct selon le prix et les comparables</small></span></button>
+      <button class="gros-bouton" data-aller="maison"><span class="ico">🏠</span><span>Notre maison<small>Fiche, arguments de vente, documents à réunir, calendrier</small></span></button>
+    </div>
+
+
+    <div class="carte">
+      <h2>🔔 Être prévenu des nouveautés</h2>
+      <p class="texte">Nouvelle annonce comparable, baisse de prix, disparition, vente DVF ajoutée : active les notifications et ce téléphone te préviendra dès que le tableau change, appli ouverte ou en arrière-plan récent. À l’ouverture, un bandeau liste aussi ce qui a changé depuis ta dernière visite.</p>
+      <button class="bouton" id="btn-notif">Activer les notifications</button>
+      <button class="bouton secondaire" id="btn-notif-test">Envoyer une notification de test</button>
+      <p class="petit" id="notif-etat" style="margin-top:8px"></p>
+      <p class="petit">Appli complètement fermée : le push passe par Firebase, comme Jennico. Le code est prêt dans l’appli, il reste un branchement côté serveur à faire une fois, Zelda t’expliquera l’étape. En attendant, la veille de Zelda prévient aussi dans le chat Muse.</p>
+    </div>
+    <div class="carte">
+      <h2>Comment ça se met à jour ?</h2>
+      <p class="texte">Cette appli lit <b>en direct</b> le tableau Google partagé, à l’ouverture, toutes les 60 secondes quand elle est ouverte, et quand on y revient. Dès que Zelda, Link ou une autre IA met le tableau à jour, les chiffres ici suivent tout seuls.</p>
+      <p class="petit">Limite honnête : pas de notification quand l’appli est fermée dans cette version. Les nouveautés s’affichent en bandeau à l’ouverture. Lien à garder entre nous : quiconque a le lien voit les chiffres du simulateur.</p>
+      <a class="bouton secondaire" href="https://docs.google.com/spreadsheets/d/13wq2JpZyrYdGA7OibZ52yJu9It6Ofu9tIdXwbG_c7b8/edit" target="_blank" rel="noopener">Ouvrir le tableau Google</a>
+      <button class="bouton secondaire" id="btn-installer">📲 Installer sur le téléphone</button>
+      <p class="petit" id="aide-install" style="display:none;margin-top:8px">Sur Android : ouvre le menu <b>⋮</b> de Chrome, puis <b>« Installer l’application »</b> ou <b>« Ajouter à l’écran d’accueil »</b>. Ensuite, l’icône Vente Beaurains ouvre l’appli comme une vraie appli, sans compte.</p>
+    </div>
+  </section>
+
+  <!-- SIMULATEUR -->
+  <section class="vue" id="vue-simulateur">
+    <div class="carte simu-hero">
+      <div class="label">Si on vend à</div>
+      <div class="prix-vente" id="sim-prix">195 000 €</div>
+      <div class="curseur-zone">
+        <input type="range" id="sim-curseur" min="160000" max="220000" step="1000" value="195000" aria-label="Prix de vente">
+        <div class="reperes">
+          <span style="left:2%">160 k€</span>
+          <span class="zone-manetie" style="left:25%">170–180<br>Manetie</span>
+          <span class="zone-conseil" style="left:66.6%">195–205<br>affichage conseillé</span>
+          <span style="left:97%">220 k€</span>
+        </div>
+      </div>
+      <div class="reste-label">…il nous reste en juillet, tout payé</div>
+      <div class="reste confort" id="sim-reste">— €</div>
+      <div class="reste-mot" id="sim-mot"></div>
+      <div class="jauge"><div id="sim-jauge" style="width:50%;background:var(--vert)"></div></div>
+      <div class="detail" id="sim-detail"></div>
+      <p class="petit" style="margin-top:10px;text-align:left">Chaque poste peut être décoché ou corrigé : les réglages restent enregistrés sur ce téléphone. Capital Beaurains estimé à la vente, juin-juillet 2027, PTZ inclus. Indemnités de remboursement anticipé : estimation maximum, à confirmer auprès de la Caisse d’Épargne.</p>
+    </div>
+
+    <div class="carte">
+      <h2>Scénarios rapides</h2>
+      <p class="petit">Touche une ligne pour placer le curseur dessus.</p>
+      <table class="scenarios" id="sim-scenarios">
+        <thead><tr><th>Prix de vente</th><th>Net après prêts</th><th>Reste en juillet</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- COMPARABLES -->
+  <section class="vue" id="vue-comparables">
+    <div class="carte">
+      <h2>🖼️ Annonces similaires, comment on cherche</h2>
+      <p class="texte">On recense les maisons <b>à vendre, plus de 100 m², sans jardin</b> ou avec une petite cour de moins de 15 m², à <b>Beaurains, Achicourt, Sainte-Catherine et Saint-Nicolas</b>. Tous les états, même avec travaux. Pas de construction neuve, pas de terrain, pas de viager.</p>
+      <p class="texte">Si la même maison apparaît sur plusieurs sites, elle n’a qu’<b>une seule fiche</b>, avec tous ses liens, et on garde le prix le plus bas. L’historique des prix n’est jamais effacé. Les étoiles disent à quel point la maison ressemble à celle de Jenn : commune, surface, extérieur, état, DPE.</p>
+      <p class="petit" id="comp-resume"></p>
+    </div>
+    <div class="filtres" id="filtres-commune"></div>
+    <div class="filtres">
+      <button class="puce actif" data-pert="0">Toutes pertinences</button>
+      <button class="puce" data-pert="4">⭐⭐⭐⭐ et +</button>
+      <button class="puce" data-pert="3">⭐⭐⭐ et +</button>
+      <select id="tri" aria-label="Trier">
+        <option value="pert">Tri : pertinence</option>
+        <option value="ppm">Tri : prix au m²</option>
+        <option value="prix">Tri : prix</option>
+        <option value="surface">Tri : surface</option>
+      </select>
+    </div>
+    <div id="liste-biens"><div class="carte vide"><img class="illus-vide" src="icon-192.png" alt="Petite maison avec un arbre"><p class="texte">Chargement des annonces depuis le tableau…</p></div></div>
+
+    <div class="carte">
+      <h2>Ventes réelles (DVF)</h2>
+      <p class="petit">Prix réellement signés chez le notaire, base officielle des Demandes de valeurs foncières. La maison de Jenn est en violet.</p>
+      <div id="liste-dvf"></div>
+    </div>
+  </section>
+
+  <!-- MAISON -->
+  <section class="vue" id="vue-maison">
+    <div class="carte">
+      <h2>🏠 22 rue Pierre Curie, Beaurains</h2>
+      <ul class="propre">
+        <li><b>117 m²</b> habitables, cour d’environ <b>9 m²</b>, pas de jardin, rue passante</li>
+        <li>Maison des années 1940, bon état général, <b>habitable de suite</b>, peintures refaites partout</li>
+        <li>Combles <b>isolés</b> grâce au PTZ, placo à finir : <b>une pièce potentielle</b> en plus</li>
+        <li>Cuisine vieillissante mais fonctionnelle, plaque électrique induction</li>
+        <li><b>Chaudière gaz haut de gamme très récente</b>, chauffage au gaz</li>
+        <li>DPE D ou F, à confirmer</li>
+        <li>Copropriété de 2 lots (AI0057281), règlement du 19 mai 2001, parcelle AC0575</li>
+        <li>Historique : vendue 110 100 € en 2018, puis <b>142 000 € le 28 février 2023</b></li>
+      </ul>
+      <h3>Arguments de vente</h3>
+      <ul class="propre">
+        <li>Habitable de suite, peintures neuves, chaudière récente haut de gamme</li>
+        <li>Combles isolés avec pièce à créer, 117 m², proche d’Arras</li>
+        <li>Prix au m² sous les médianes du secteur, sans frais d’agence pour l’acheteur</li>
+      </ul>
+      <h3>Points à assumer</h3>
+      <ul class="propre">
+        <li>Pas de jardin, cuisine à rafraîchir, placo des combles à finir</li>
+        <li>Copropriété 2 lots à expliquer proprement dans l’annonce</li>
+      </ul>
+    </div>
+
+    <div class="carte">
+      <h2>💶 L’estimation, expliquée</h2>
+      <p class="texte" id="estim-live">Calcul depuis les comparables en direct…</p>
+      <ul class="propre">
+        <li>Estimation agence Manetie, juillet 2026 : <b>170 000 à 180 000 €</b> net vendeur, jugée prudente</li>
+        <li>Médiane rue Pierre Curie : <b>1 948 €/m²</b> ; Beaurains : environ <b>1 964 à 1 978 €/m²</b> <span class="petit">(17/12/2026)</span></li>
+        <li>Comparables Beaurains les plus proches : <b>1 641 et 1 667 €/m²</b>, soit environ 192 000 à 195 000 € pour 117 m² <span class="petit">(17/12/2026)</span></li>
+        <li>Conclusion : affichage <b>195 000 à 205 000 €</b> avec négociation. 210 000 € en prix ferme paraît trop haut.</li>
+      </ul>
+    </div>
+
+    <div class="carte">
+      <h2>🗓️ Le calendrier</h2>
+      <div class="etape"><div class="quand">Janv. 2027</div><div class="quoi"><b>Mise en vente sans agence</b>, prix testé haut, diagnostics prêts, belles photos.</div></div>
+      <div class="etape"><div class="quand">Fin févr.</div><div class="quoi"><b>Date limite</b> : pas d’offre sérieuse, on baisse par paliers, 195 000 € puis 180 000 à 175 000 € en mars.</div></div>
+      <div class="etape"><div class="quand">Mars–avril</div><div class="quoi"><b>Compromis</b> chez le notaire, délai du prêt de l’acheteur.</div></div>
+      <div class="etape"><div class="quand">Juin 2027</div><div class="quoi"><b>Acte de vente</b>, l’argent est débloqué : entrepreneur, clim, notaire, prêt temporaire.</div></div>
+      <div class="etape"><div class="quand">Juillet</div><div class="quoi"><b>Le reste</b> : c’est le gros chiffre du simulateur. 🎉</div></div>
+    </div>
+
+    <div class="carte">
+      <h2>📁 Documents à réunir</h2>
+      <p class="petit">Coche au fur et à mesure, c’est gardé sur ce téléphone.</p>
+      <div id="checklist"></div>
+      <a class="bouton secondaire" href="https://drive.google.com/drive/folders/10D_Zw24dwWDZH3dMmxi-duklauJrbbfP" target="_blank" rel="noopener">📁 Dossier Drive Projet Achicourt – Beaurains</a>
+      <a class="bouton secondaire" href="https://docs.google.com/spreadsheets/d/13wq2JpZyrYdGA7OibZ52yJu9It6Ofu9tIdXwbG_c7b8/edit" target="_blank" rel="noopener">📊 Tableau Google des comparables</a>
+    </div>
+  </section>
+
+
+  <!-- MON ANNONCE -->
+  <section class="vue" id="vue-annonce">
+    <div class="carte">
+      <h2>✍️ Mon annonce</h2>
+      <p class="texte">Des textes de niveau agence haut de gamme, <b>régénérés automatiquement</b> dès que le prix du curseur bouge ou que de nouvelles annonces tombent dans le tableau. Tu copies, tu colles, c’est publié.</p>
+      <p><span class="badge-maj" id="ann-badge">Mise à jour en cours…</span></p>
+      <div id="ann-changements"></div>
+      <h3>Ton de l’annonce</h3>
+      <div class="filtres" id="ann-tons">
+        <button class="puce" data-ton="familial">👨‍👩‍👧 Familial chaleureux</button>
+        <button class="puce" data-ton="investisseur">📈 Investisseur</button>
+        <button class="puce" data-ton="premier">🔑 Premier achat</button>
+      </div>
+      <p class="petit">Le prix utilisé est celui du curseur : <b id="ann-prix"></b>. Bouge le curseur sur l’accueil ou le simulateur, tous les textes suivent.</p>
+      <div class="score" id="ann-score">—</div>
+      <div class="score-jauge"><div id="ann-score-jauge" style="width:0%"></div></div>
+      <p class="petit" style="text-align:center;margin-top:7px" id="ann-score-txt"></p>
+    </div>
+
+    <div class="carte">
+      <h2>📝 Annonce complète — Leboncoin / PAP</h2>
+      <span class="compteur" id="cpt-complete"></span>
+      <div class="annonce-texte" id="txt-complete"></div>
+      <button class="copier" data-copier="txt-complete">📋 Copier l’annonce complète</button>
+    </div>
+
+    <div class="carte">
+      <h2>🏷️ Titres alternatifs</h2>
+      <p class="petit">Classés du plus vendeur au plus sobre. Le premier est celui de l’annonce complète.</p>
+      <div id="ann-titres"></div>
+    </div>
+
+    <div class="carte">
+      <h2>🔎 Version courte — SeLoger / Bien’ici</h2>
+      <span class="compteur" id="cpt-courte"></span>
+      <div class="annonce-texte" id="txt-courte"></div>
+      <button class="copier" data-copier="txt-courte">📋 Copier la version courte</button>
+    </div>
+
+    <div class="carte">
+      <h2>📱 Version réseaux sociaux</h2>
+      <span class="compteur" id="cpt-social"></span>
+      <div class="annonce-texte" id="txt-social"></div>
+      <button class="copier" data-copier="txt-social">📋 Copier la version réseaux</button>
+    </div>
+
+    <div class="carte">
+      <h2>💬 Réponses toutes prêtes aux acheteurs</h2>
+      <p class="petit">Les questions qui reviennent, avec des réponses honnêtes qui transforment chaque point faible en argument. Copie en un tap.</p>
+      <div id="ann-faq"></div>
+    </div>
+
+    <div class="carte">
+      <h2>🧩 Infos à confirmer par Jenn</h2>
+      <p class="texte">Remplis ce que Jenn confirme : les textes se régénèrent aussitôt. Tant qu’une case est vide, l’annonce dit « à confirmer » ou passe le point proprement — <b>rien n’est jamais inventé</b>. Gardé sur ce téléphone.</p>
+      <div class="champs">
+        <div class="champ"><label for="ch-dpe">DPE exact</label>
+          <select id="ch-dpe"><option value="">À confirmer</option><option>D</option><option>E</option><option>F</option><option>C</option><option>B</option><option>A</option><option>G</option></select></div>
+        <div class="champ"><label for="ch-chambres">Nombre de chambres</label>
+          <input id="ch-chambres" inputmode="numeric" placeholder="ex. 3"></div>
+        <div class="champ"><label for="ch-sdb">Salles de bain / d’eau</label>
+          <input id="ch-sdb" inputmode="numeric" placeholder="ex. 1"></div>
+        <div class="champ"><label for="ch-taxe">Taxe foncière (€/an)</label>
+          <input id="ch-taxe" inputmode="numeric" placeholder="ex. 1 240"></div>
+        <div class="champ"><label for="ch-charges">Charges de copropriété (€/an)</label>
+          <input id="ch-charges" inputmode="numeric" placeholder="ex. 300"></div>
+        <div class="champ"><label for="ch-chaudiere">Année de la chaudière</label>
+          <input id="ch-chaudiere" inputmode="numeric" placeholder="ex. 2024"></div>
+      </div>
+    </div>
+
+    <div class="carte">
+      <h2>📸 Checklist photos</h2>
+      <p class="texte">L’ordre qui vend : la première photo décide du clic. Lumière du jour, volets ouverts, pièces désencombrées, téléphone à hauteur de poitrine, coins de pièce pour la profondeur. Coche au fur et à mesure, gardé sur ce téléphone.</p>
+      <div id="ann-photos"></div>
+    </div>
+  </section>
+
+  <div class="version">Vente Beaurains · version 2 · 17 décembre 2026<br>Données : tableau Google partagé, lu en direct. Lien à garder entre nous.</div>
+</main>
+
+<div class="fiche" id="fiche" role="dialog" aria-modal="true"></div>
+
+<nav>
+  <button data-vue="accueil" class="actif"><span class="ico">🏡</span>Accueil</button>
+  <button data-vue="simulateur"><span class="ico">🧮</span>Simulateur</button>
+  <button data-vue="comparables"><span class="ico">🖼️</span>Annonces</button>
+  <button data-vue="maison"><span class="ico">🏠</span>Maison</button>
+  <button data-vue="annonce"><span class="ico">✍️</span>Mon annonce</button>
+</nav>
+
+<script>
+"use strict";
+const SHEET_ID = "13wq2JpZyrYdGA7OibZ52yJu9It6Ofu9tIdXwbG_c7b8";
+const SURFACE_JENN = 117;
+const PHOTOS = {
+  "https://www.orpi.com/annonce-vente-maison-t5-beaurains-62217-d233e627-3dd3-4496-adca-54504c1617a0/": "https://cutjhqvjma.cloudimg.io/_prod_/sweepbright-s3/d233e627-3dd3-4496-adca-54504c1617a0--3cbccb03-2441-482f-8804-e60441dfb8b7.jpg?p=estate-v2&ci_url_encoded=1&ci_sign=bf84eaae4600b9054418e23d2a1ae8b416cd14d4",
+  "https://www.citya.com/annonces/vente/maison/sainte-catherine-62223/TMAI855-966014": "https://www.citya.com/media/images/agences/biens/855/vente/f77b5822-a0a3-4d6b-a94d-d329d082a37e.webp",
+  "https://www.alentoor.fr/achicourt/immobilier/20154401-maison-138-m-9-pieces": "https://www.alentoor.fr/photos/classifieds/6e/24/6e24e58a204614c31fd94fcc871d2f91212ffd4706a40eed7256ed7415451ecd-large.jpg",
+  "https://www.alentoor.fr/achicourt/immobilier/20048040-maison-140-m-6-pieces": "https://www.alentoor.fr/photos/classifieds/9d/d2/9dd23f755ca8883ec447800ffe19653bdac24a50fe37b81e1d64845e310a6d01-large.jpg",
+  "https://www.larucheimmoarras.fr/immobilier/maison-mitoyenne-1-cote-saint-nicolas-vente-fr_VM3798.htm": "https://img.netty.immo/productw/desprez/2/VM3798/maison-mitoyenne-1-cote-saint-nicolas-vente-1743433552-VM3798_1_l.jpg",
+  "https://www.alentoor.fr/achicourt/immobilier/20018610-maison-contemporaine-132-m-5-pieces": "https://www.alentoor.fr/photos/classifieds/58/5b/585b9c4c3bd22b92d1bce44d64d47e0662352f8847525d68ced75f4e68b8e1d4-large.jpg"
+};
+const $ = s => document.querySelector(s);
+const eur = n => (n==null||isNaN(n)) ? "—" : Math.round(n).toLocaleString("fr-FR").replace(/ /g," ") + " €";
+const num = v => { const n = parseFloat(String(v||"").replace(/[^\d.,-]/g,"").replace(",",".")); return isNaN(n)?null:n; };
+const esc = s => String(s||"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---------- Navigation ---------- */
+function aller(vue){
+  document.querySelectorAll(".vue").forEach(v=>v.classList.toggle("actif", v.id==="vue-"+vue));
+  document.querySelectorAll("nav button[data-vue]").forEach(b=>b.classList.toggle("actif", b.dataset.vue===vue));
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll("nav button[data-vue]").forEach(b=>b.addEventListener("click",()=>aller(b.dataset.vue)));
+if(location.hash){ const v=location.hash.slice(1); if(document.getElementById("vue-"+v)) aller(v); }
+document.querySelectorAll("[data-aller]").forEach(b=>b.addEventListener("click",()=>aller(b.dataset.aller)));
+
+/* ---------- Simulateur ---------- */
+const POSTES_DEFAUT = [
+  {id:"capital", lib:"Capital restant Beaurains", desc:"Prêts de Jenn remboursés à la vente, PTZ inclus, estimé juin-juillet 2027", montant:129300, actif:true},
+  {id:"indemnites", lib:"Indemnités de remboursement anticipé", desc:"Estimation maximum, à confirmer à la Caisse d’Épargne", montant:1630, actif:true},
+  {id:"david", lib:"David, l’entrepreneur", desc:"Fin des travaux Achicourt", montant:16786, actif:true},
+  {id:"clim", lib:"Climatisation", desc:"Solde restant à payer", montant:3176, actif:true},
+  {id:"notaire", lib:"Notaire Achicourt", desc:"Part de Jenn, moitié de la maison", montant:6400, actif:true},
+  {id:"temporaire", lib:"Solde du prêt temporaire", desc:"Les 10 000 € de janvier, solde estimé en juin", montant:9200, actif:true}
+];
+let simu = {prix:195000, postes:JSON.parse(JSON.stringify(POSTES_DEFAUT))};
+try{
+  const sauve = JSON.parse(localStorage.getItem("vb-simu")||"null");
+  if(sauve && sauve.postes){
+    simu.prix = sauve.prix||195000;
+    simu.postes = POSTES_DEFAUT.map(d=>{ const s=sauve.postes.find(p=>p.id===d.id); return s?{...d,montant:s.montant,actif:s.actif}:d; });
+  }
+}catch(e){}
+function sauverSimu(){ try{localStorage.setItem("vb-simu",JSON.stringify(simu));}catch(e){} }
+function calcul(prix){
+  const capital = simu.postes.find(p=>p.id==="capital");
+  const net = prix - (capital.actif?capital.montant:0);
+  const depenses = simu.postes.filter(p=>p.id!=="capital"&&p.actif).reduce((s,p)=>s+p.montant,0);
+  return {net, depenses, reste: net-depenses};
+}
+let resteAffiche = null, animId = null;
+function animerReste(el, cible){
+  if(resteAffiche===null){ resteAffiche=cible; document.querySelectorAll(".reste").forEach(r=>r.textContent=eur(cible)); return; }
+  const depart = resteAffiche, t0 = performance.now();
+  cancelAnimationFrame(animId);
+  const pas = t => {
+    const k = Math.min(1,(t-t0)/260), e = 1-Math.pow(1-k,3);
+    resteAffiche = depart + (cible-depart)*e;
+    document.querySelectorAll(".reste").forEach(r=>r.textContent=eur(resteAffiche));
+    if(k<1) animId=requestAnimationFrame(pas); else resteAffiche=cible;
+  };
+  animId=requestAnimationFrame(pas);
+}
+function classeReste(r){ return r<0?"negatif":r<8000?"serre":r<20000?"ok":"confort"; }
+function motReste(r){
+  if(r<0) return "⚠️ Ça ne suffit pas : il manquerait de l’argent.";
+  if(r<8000) return "🟠 Serré : tout est payé, mais peu de marge.";
+  if(r<20000) return "🟢 Tout est payé, avec une réserve correcte.";
+  return "🎉 Tout est payé, et il reste une belle réserve !";
+}
+function majSimu(){
+  const {net,depenses,reste} = calcul(simu.prix);
+  $("#acc-prix").textContent = eur(simu.prix);
+  $("#sim-prix").textContent = eur(simu.prix);
+  $("#acc-curseur").value = simu.prix;
+  $("#sim-curseur").value = simu.prix;
+  document.querySelectorAll(".reste").forEach(r=>{ r.className="reste "+classeReste(reste); });
+  animerReste($("#sim-reste"), reste);
+  $("#acc-mot").textContent = motReste(reste);
+  $("#sim-mot").textContent = motReste(reste);
+  const jauge = $("#sim-jauge");
+  jauge.style.width = Math.max(0,Math.min(100,(reste+10000)/500))+"%";
+  jauge.style.background = reste<0?"var(--rouge)":reste<8000?"var(--orange)":"var(--vert)";
+  /* détail ligne par ligne */
+  let html = '<div class="ligne"><span>Prix de vente</span><span class="montant">'+eur(simu.prix)+'</span></div>';
+  simu.postes.forEach(p=>{
+    html += '<div class="ligne moins'+(p.actif?"":" desactive")+'"><label><input type="checkbox" data-poste="'+p.id+'" '+(p.actif?"checked":"")+'>'
+      + '<span>'+esc(p.lib)+'<span class="desc">'+esc(p.desc)+'</span></span></label>'
+      + '<span><input type="number" inputmode="numeric" step="10" min="0" data-montant="'+p.id+'" value="'+p.montant+'" aria-label="'+esc(p.lib)+'"> €</span></div>';
+  });
+  html += '<div class="ligne"><span>Net après remboursement des prêts Beaurains</span><span class="montant">'+eur(net)+'</span></div>';
+  html += '<div class="ligne moins"><span>Dépenses de juin-juillet, hors prêts Beaurains</span><span class="montant">− '+eur(depenses)+'</span></div>';
+  html += '<div class="ligne total"><span>Il nous reste en juillet</span><span class="montant">'+eur(reste)+'</span></div>';
+  $("#sim-detail").innerHTML = html;
+  $("#sim-detail").querySelectorAll("[data-poste]").forEach(c=>c.addEventListener("change",()=>{
+    simu.postes.find(p=>p.id===c.dataset.poste).actif = c.checked; sauverSimu(); majSimu();
+  }));
+  $("#sim-detail").querySelectorAll("[data-montant]").forEach(inp=>{
+    inp.addEventListener("change",()=>{
+      const v = num(inp.value); if(v!==null&&v>=0){ simu.postes.find(p=>p.id===inp.dataset.montant).montant=v; sauverSimu(); }
+      majSimu();
+    });
+  });
+  /* scénarios */
+  const prixList = [175000,180000,185000,190000,195000,200000,205000,210000];
+  $("#sim-scenarios tbody").innerHTML = prixList.map(p=>{
+    const c = calcul(p);
+    return '<tr data-prix="'+p+'" class="'+(p===simu.prix?"choisi":"")+'"><td>'+eur(p)+'</td><td>'+eur(c.net)+'</td><td>'+eur(c.reste)+'</td></tr>';
+  }).join("");
+  $("#sim-scenarios").querySelectorAll("tr[data-prix]").forEach(tr=>tr.addEventListener("click",()=>{
+    simu.prix = +tr.dataset.prix; sauverSimu(); majSimu();
+  }));
+}
+["acc-curseur","sim-curseur"].forEach(id=>{
+  document.getElementById(id).addEventListener("input", e=>{
+    simu.prix = +e.target.value; sauverSimu(); majSimu(); if(typeof rendreAnnonce==="function") rendreAnnonce();
+  });
+});
+
+/* ---------- Lecture du tableau Google en direct ---------- */
+function parseCSV(t){
+  const lignes=[]; let ligne=[], champ="", guil=false;
+  for(let i=0;i<t.length;i++){
+    const c=t[i];
+    if(guil){ if(c==='"'){ if(t[i+1]==='"'){champ+='"';i++;} else guil=false; } else champ+=c; }
+    else if(c==='"') guil=true;
+    else if(c===','){ ligne.push(champ); champ=""; }
+    else if(c==='\n'){ ligne.push(champ); lignes.push(ligne); ligne=[]; champ=""; }
+    else if(c!=='\r') champ+=c;
+  }
+  if(champ!==""||ligne.length){ ligne.push(champ); lignes.push(ligne); }
+  const entetes = lignes.shift()||[];
+  return lignes.filter(l=>l.some(v=>String(v).trim()!=="")).map(l=>{
+    const o={}; entetes.forEach((h,i)=>o[h.trim()]= (l[i]||"").trim()); return o;
+  });
+}
+async function lireOnglet(nom){
+  const url = "https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/gviz/tq?tqx=out:csv&sheet="+encodeURIComponent(nom)+"&_="+Date.now();
+  const rep = await fetch(url,{cache:"no-store"});
+  if(!rep.ok) throw new Error(nom+" "+rep.status);
+  return parseCSV(await rep.text());
+}
+let biens=[], ventes=[], derniereMaj=null, filtreCommune="Toutes", filtrePert=0;
+
+function auteur(obs){
+  const m = String(obs||"").match(/\[(Zelda|Link)[^\]]*\]/i);
+  return m ? "Ajouté par "+m[1] : "";
+}
+function etoiles(s){ const n=(String(s||"").match(/⭐/g)||[]).length; return n; }
+function mediane(a){ if(!a.length) return null; const s=[...a].sort((x,y)=>x-y), m=Math.floor(s.length/2); return s.length%2?s[m]:(s[m-1]+s[m])/2; }
+
+function rendreBiens(){
+  const communes = ["Toutes",...new Set(biens.map(b=>b.Commune).filter(Boolean))];
+  $("#filtres-commune").innerHTML = communes.map(c=>'<button class="puce'+(c===filtreCommune?" actif":"")+'" data-commune="'+esc(c)+'">'+esc(c)+'</button>').join("");
+  $("#filtres-commune").querySelectorAll("[data-commune]").forEach(b=>b.addEventListener("click",()=>{filtreCommune=b.dataset.commune;rendreBiens();}));
+  let liste = biens.filter(b=>(filtreCommune==="Toutes"||b.Commune===filtreCommune) && etoiles(b["Petinence du bien"]||b["Pertinence du bien"])>=filtrePert);
+  const tri = $("#tri").value;
+  liste.sort((a,b)=>{
+    if(tri==="ppm") return (num(a["Prix au m² habitable"])||1e9)-(num(b["Prix au m² habitable"])||1e9);
+    if(tri==="prix") return (num(a["Prix de vente actuel affiché"])||1e9)-(num(b["Prix de vente actuel affiché"])||1e9);
+    if(tri==="surface") return (num(b["Superficie habitable (m²)"])||0)-(num(a["Superficie habitable (m²)"])||0);
+    return etoiles(b["Petinence du bien"])-etoiles(a["Petinence du bien"]);
+  });
+  $("#liste-biens").innerHTML = liste.length ? liste.map(b=>{
+    const liens = String(b["Liens vers les différentes annonces"]||"").split(";").map(s=>s.trim()).filter(s=>s.startsWith("http"));
+    const photo = liens.map(l=>PHOTOS[l]).find(Boolean);
+    const prix = num(b["Prix de vente actuel affiché"]), ppm = num(b["Prix au m² habitable"]);
+    const aut = auteur(b["Observations / particularités"]);
+    const meta = [
+      b["Superficie habitable (m²)"] ? b["Superficie habitable (m²)"]+" m²" : "",
+      b["Nombre de pièces"] ? b["Nombre de pièces"]+" pièces" : "",
+      b["Adresse ou quartier"] && b["Adresse ou quartier"]!=="Non précisé" ? b["Adresse ou quartier"] : "",
+      "Jardin : "+(b["Présence d’un jardin (oui/non/incertain)"]||"non précisé"),
+      b["Présence et superficie de la cour"]||"",
+      b["DPE / GES"] && b["DPE / GES"]!=="Non précisé" ? "DPE "+b["DPE / GES"] : "",
+      b["Agence immobilière ou particulier"]||"",
+      b["Date de première détection"] ? "détectée le "+b["Date de première détection"] : ""
+    ].filter(Boolean).join(" · ");
+    return '<article class="carte bien" data-idx="'+biens.indexOf(b)+'"><div class="photo">'
+      + (photo?'<img src="'+esc(photo)+'" alt="Photo du bien à '+esc(b.Commune)+'" loading="lazy" onerror="this.remove()">':"")
+      + '<span class="ville">'+esc(b.Commune)+'</span><span class="statut">'+esc(b["Statut de l’annonce"]||"En vente")+'</span></div>'
+      + '<div class="corps"><div class="prix">'+eur(prix)+' <span class="ppm">'+(ppm?eur(ppm)+"/m²":"")+'</span></div>'
+      + '<div class="etoiles">'+esc(b["Petinence du bien"]||"")+'</div>'
+      + '<div class="meta">'+esc(meta)+'</div>'
+      + (b["État général / travaux à prévoir"]?'<div class="meta">État : '+esc(b["État général / travaux à prévoir"])+'</div>':"")
+      + (aut?'<span class="auteur">'+esc(aut)+'</span>':"")
+      + '<details><summary>Détails et observations</summary><p class="obs">'+esc(b["Observations / particularités"]||"")+'</p></details>'
+      + '<div class="liens">'+liens.map((l,i)=>'<a href="'+esc(l)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">Voir l’annonce'+(liens.length>1?" "+(i+1):"")+'</a>').join("")
+      + '<a href="#" onclick="event.preventDefault();event.stopPropagation();ouvrirFiche('+biens.indexOf(b)+')">Fiche détaillée</a></div>'
+      + '</div></article>';
+  }).join("") : '<div class="carte vide"><img class="illus-vide" src="icon-192.png" alt="Petite maison avec un arbre"><p class="texte"><b>Aucune annonce avec ces filtres pour le moment.</b><br>La petite maison attend la prochaine comparable — Zelda et Link veillent sur le tableau.</p></div>';
+
+  const ppmTous = biens.map(b=>num(b["Prix au m² habitable"])).filter(Boolean);
+  const beaurains = biens.filter(b=>b.Commune==="Beaurains" && etoiles(b["Petinence du bien"])>=4);
+  const ppmB = (beaurains.length?beaurains:biens.filter(b=>b.Commune==="Beaurains")).map(b=>num(b["Prix au m² habitable"])).filter(Boolean);
+  const medB = mediane(ppmB), medTous = mediane(ppmTous);
+  $("#comp-resume").textContent = biens.length+" annonces suivies · médiane globale "+(medTous?eur(medTous)+"/m²":"—")
+    +" · médiane Beaurains (biens proches) "+(medB?eur(medB)+"/m²":"—")+".";
+  if(medB){
+    const conseil = Math.round(medB*SURFACE_JENN/1000)*1000;
+    $("#acc-conseil").textContent = eur(conseil);
+    $("#estim-live").innerHTML = "En direct : la médiane des comparables Beaurains les plus proches est de <b>"+eur(medB)+"/m²</b>, soit environ <b>"+eur(conseil)+"</b> pour les 117 m² de Jenn. C’est le repère d’affichage, avant négociation.";
+  }
+  $("#acc-nb").textContent = biens.length;
+}
+function rendreDVF(){
+  $("#liste-dvf").innerHTML = ventes.map(v=>{
+    const adresse = v["Commune et adresse exacte"]||"";
+    const nous = adresse.includes("22 rue Pierre Curie");
+    const prix = num(v["Prix réel de la transaction"]), ppm = num(v["Prix au m²"]);
+    return '<div class="dvf-ligne'+(nous?" nous":"")+'"><span><b>'+esc(adresse)+'</b>'+(nous?" 🏠 c’est la nôtre":"")
+      + '<br><span class="petit">'+esc(v["Date de la transaction"]||"")+' · '+esc(v["Superficie bâtie (m²)"]||"?")+' m² · '
+      + esc(v["Nombre de pièces principales"]||"?")+' pièces · terrain '+esc(v["Superficie du terrain (m²)"]||"non précisé")+' m²</span></span>'
+      + '<span class="p">'+eur(prix)+(ppm?'<br><span class="petit">'+eur(ppm)+'/m²</span>':"")+'</span></div>';
+  }).join("") || '<div class="vide"><img class="illus-vide" src="icon-192.png" alt="Petite maison avec un arbre"><p class="texte"><b>Aucune vente chargée pour le moment.</b><br>Si tu es hors-ligne, reconnecte-toi : les dernières données connues restent affichées ailleurs dans l’appli.</p></div>';
+}
+
+/* nouveautés vs dernière visite sur ce téléphone */
+function signature(liste){
+  const o={};
+  liste.forEach(b=>{
+    const cle = (b.Commune||"")+"|"+(b["Superficie habitable (m²)"]||"")+"|"+String(b["Liens vers les différentes annonces"]||"").split(";")[0].trim();
+    o[cle] = {prix:num(b["Prix de vente actuel affiché"]), statut:b["Statut de l’annonce"]||"", commune:b.Commune, surface:b["Superficie habitable (m²)"]};
+  });
+  return o;
+}
+function detecterNouveautes(){
+  const actuel = signature(biens);
+  ventes.forEach(v=>{ actuel["DVF|"+v["Commune et adresse exacte"]+"|"+v["Date de la transaction"]] = {prix:num(v["Prix réel de la transaction"]),statut:"DVF",commune:"Vente DVF "+(v["Commune et adresse exacte"]||""),surface:v["Superficie bâtie (m²)"]}; });
+  let avant = null;
+  try{ avant = JSON.parse(localStorage.getItem("vb-vu")||"null"); }catch(e){}
+  const changements = [];
+  if(avant){
+    Object.keys(actuel).forEach(cle=>{
+      const a=actuel[cle], b=avant[cle];
+      if(!b) changements.push((a.statut==="DVF"?"Nouvelle vente réelle : ":"Nouvelle annonce : ")+a.commune+" "+a.surface+" m² à "+eur(a.prix));
+      else if(a.prix&&b.prix&&a.prix!==b.prix) changements.push((a.prix<b.prix?"Baisse":"Hausse")+" de prix : "+a.commune+" "+a.surface+" m², "+eur(b.prix)+" → "+eur(a.prix));
+      else if(a.statut!==b.statut) changements.push("Statut changé : "+a.commune+" "+a.surface+" m², "+a.statut);
+    });
+    Object.keys(avant).forEach(cle=>{
+      if(!actuel[cle]) changements.push("Annonce disparue du tableau : "+avant[cle].commune+" "+avant[cle].surface+" m² à "+eur(avant[cle].prix));
+    });
+  }
+  if(changements.length){
+    if(typeof montrerNotif==="function") montrerNotif("🏡 Vente Beaurains : du nouveau", changements.slice(0,3).join(" · ")+(changements.length>3?" · et "+(changements.length-3)+" autre(s)":""));
+    $("#nouveautes").innerHTML = '<div class="bandeau"><b>🔔 Nouveau depuis ta dernière visite</b><ul>'
+      + changements.map(c=>"<li>"+esc(c)+"</li>").join("")
+      + '</ul><button id="btn-vu">C’est noté</button></div>';
+    $("#btn-vu").addEventListener("click",()=>{
+      try{localStorage.setItem("vb-vu",JSON.stringify(actuel));}catch(e){}
+      $("#nouveautes").innerHTML="";
+    });
+  } else {
+    try{localStorage.setItem("vb-vu",JSON.stringify(actuel));}catch(e){}
+  }
+}
+function majIndicateur(horsLigne){
+  const el = $("#maj"), txt = $("#maj-texte");
+  el.classList.toggle("hors", !!horsLigne);
+  if(!derniereMaj){ txt.textContent = horsLigne ? "Hors ligne, dernières données connues" : "Connexion au tableau…"; return; }
+  const s = Math.round((Date.now()-derniereMaj)/1000);
+  const quand = s<10 ? "à l’instant" : s<60 ? "il y a "+s+" s" : "il y a "+Math.round(s/60)+" min";
+  txt.textContent = (horsLigne?"Hors ligne · données ":"Tableau à jour ")+quand;
+}
+async function synchroniser(){
+  try{
+    const [t,d] = await Promise.all([lireOnglet("Tableau"), lireOnglet("Ventes DVF")]);
+    biens = t.filter(b=>b.Commune && b.Commune.trim());
+    ventes = d.filter(v=>v["Commune et adresse exacte"]);
+    derniereMaj = Date.now();
+    try{localStorage.setItem("vb-cache",JSON.stringify({biens,ventes,derniereMaj}));}catch(e){}
+    rendreBiens(); rendreDVF(); detecterNouveautes(); majIndicateur(false); if(typeof rendreAnnonce==="function") rendreAnnonce();
+  }catch(e){
+    majIndicateur(true);
+  }
+}
+/* cache hors-ligne d’abord, puis direct */
+try{
+  const cache = JSON.parse(localStorage.getItem("vb-cache")||"null");
+  if(cache){ biens=cache.biens||[]; ventes=cache.ventes||[]; derniereMaj=cache.derniereMaj||null; rendreBiens(); rendreDVF(); majIndicateur(true); }
+}catch(e){}
+synchroniser();
+setInterval(synchroniser, 60000);
+setInterval(()=>majIndicateur(!navigator.onLine), 15000);
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) synchroniser(); });
+window.addEventListener("online",synchroniser);
+
+document.querySelectorAll("[data-pert]").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("[data-pert]").forEach(x=>x.classList.toggle("actif",x===b));
+  filtrePert = +b.dataset.pert; rendreBiens();
+}));
+$("#tri").addEventListener("change",rendreBiens);
+
+
+/* ---------- Fiche détaillée d'une annonce ---------- */
+function ouvrirFiche(i){
+  const b = biens[i]; if(!b) return;
+  const liens = String(b["Liens vers les différentes annonces"]||"").split(";").map(s=>s.trim()).filter(s=>s.startsWith("http"));
+  const photo = liens.map(l=>PHOTOS[l]).find(Boolean);
+  const prix = num(b["Prix de vente actuel affiché"]), ppm = num(b["Prix au m² habitable"]);
+  const prixInitial = num(b["Prix de vente initial affiché"]);
+  const aut = auteur(b["Observations / particularités"]);
+  const lignes = [
+    ["Commune", b.Commune], ["Adresse ou quartier", b["Adresse ou quartier"]],
+    ["Surface habitable", b["Superficie habitable (m²)"] ? b["Superficie habitable (m²)"]+" m²" : ""],
+    ["Pièces", b["Nombre de pièces"]], ["Cour", b["Présence et superficie de la cour"]],
+    ["Jardin", b["Présence d’un jardin (oui/non/incertain)"]],
+    ["Garage / stationnement", b["Garage ou stationnement privatif"]],
+    ["État / travaux", b["État général / travaux à prévoir"]],
+    ["DPE / GES", b["DPE / GES"]], ["Statut", b["Statut de l’annonce"]],
+    ["Pertinence", b["Petinence du bien"]],
+    ["Agence / particulier", b["Agence immobilière ou particulier"]],
+    ["Détectée le", b["Date de première détection"]],
+    ["Dernière vérification", b["Date de dernière vérification"]],
+    ["Ajouté par", aut.replace("Ajouté par ","")]
+  ].filter(l=>l[1] && l[1]!=="Non précisé");
+  let historique = "";
+  if(prixInitial && prix && prixInitial!==prix)
+    historique = '<p class="texte">Historique de prix : affiché d’abord à <b>'+eur(prixInitial)+'</b>, maintenant <b>'+eur(prix)+'</b> ('+(prix<prixInitial?"baisse":"hausse")+' de '+eur(Math.abs(prixInitial-prix))+').</p>';
+  let comparaison = "";
+  if(ppm){
+    const equivalent = Math.round(ppm*SURFACE_JENN/1000)*1000;
+    comparaison = '<div class="comparaison"><b>Comparé à la maison de Jenn</b> (117 m², cour 9 m², pas de jardin) :<br>'
+      + 'cette annonce est à <b>'+eur(ppm)+'/m²</b>. Au même prix au m², la maison de Jenn vaudrait environ <b>'+eur(equivalent)+'</b>.'
+      + (prix ? '<br>Écart de prix affiché avec un affichage à 195 000 € : <b>'+(prix>=195000?"+":"−")+' '+eur(Math.abs(prix-195000))+'</b>.' : "")
+      + '</div>';
+  }
+  $("#fiche").innerHTML = '<div class="photo">'
+    + (photo?'<img src="'+esc(photo)+'" alt="Photo du bien à '+esc(b.Commune)+'" onerror="this.remove()">':"")
+    + '<button class="fermer" onclick="fermerFiche()" aria-label="Fermer">✕</button></div>'
+    + '<div class="corps"><div class="prix">'+eur(prix)+' <span class="ppm">'+(ppm?eur(ppm)+"/m²":"")+'</span></div>'
+    + '<div class="etoiles" style="color:#e8a13a;letter-spacing:2px">'+esc(b["Petinence du bien"]||"")+'</div>'
+    + comparaison + historique
+    + '<table>'+lignes.map(l=>'<tr><td>'+esc(l[0])+'</td><td>'+esc(l[1])+'</td></tr>').join("")+'</table>'
+    + '<h3 style="margin-top:16px">Observations</h3><p class="texte">'+esc(b["Observations / particularités"]||"Aucune observation.")+'</p>'
+    + liens.map((l,i)=>'<a class="bouton" href="'+esc(l)+'" target="_blank" rel="noopener">Voir l’annonce'+(liens.length>1?" "+(i+1):"")+' ↗</a>').join("")
+    + '<button class="bouton secondaire" onclick="fermerFiche()">← Retour aux annonces</button></div>';
+  $("#fiche").classList.add("ouvert");
+  $("#fiche").scrollTop = 0;
+  document.body.style.overflow = "hidden";
+}
+function fermerFiche(){
+  $("#fiche").classList.remove("ouvert");
+  document.body.style.overflow = "";
+}
+document.addEventListener("click", e=>{
+  const carte = e.target.closest(".bien[data-idx]");
+  if(carte && !e.target.closest("a") && !e.target.closest("summary")) ouvrirFiche(+carte.dataset.idx);
+});
+
+/* ---------- Checklist documents ---------- */
+const DOCS = [
+  "Titre de propriété de Jenn, et ce qu’elle possède exactement, un lot ou les deux",
+  "Règlement de copropriété de 2001 et état descriptif de division, tantièmes",
+  "Derniers procès-verbaux d’assemblée générale et charges annuelles",
+  "DPE à jour, D ou F à confirmer, et diagnostics complets",
+  "État des risques Géorisques pour le 22 rue Pierre Curie",
+  "Surface mesurée, loi Carrez si copropriété",
+  "Taxe foncière",
+  "Factures : chaudière récente, isolation des combles, peintures",
+  "Photos de l’annonce, maison rangée et lumineuse"
+];
+let coches = [];
+try{ coches = JSON.parse(localStorage.getItem("vb-docs")||"[]"); }catch(e){}
+function rendreChecklist(){
+  $("#checklist").innerHTML = DOCS.map((d,i)=>
+    '<label class="check'+(coches.includes(i)?" fait":"")+'"><input type="checkbox" data-doc="'+i+'" '+(coches.includes(i)?"checked":"")+'><span>'+esc(d)+'</span></label>'
+  ).join("");
+  $("#checklist").querySelectorAll("[data-doc]").forEach(c=>c.addEventListener("change",()=>{
+    const i=+c.dataset.doc;
+    coches = c.checked ? [...new Set([...coches,i])] : coches.filter(x=>x!==i);
+    try{localStorage.setItem("vb-docs",JSON.stringify(coches));}catch(e){}
+    rendreChecklist();
+  }));
+}
+rendreChecklist();
+majSimu();
+
+
+/* ---------- Mon annonce : rédaction dynamique ---------- */
+const PHOTOS_CHECK = [
+  "1. Façade et rue, en pleine lumière — c’est la photo qui décide du clic",
+  "2. Séjour, depuis un coin, volets ouverts, rien sur les meubles",
+  "3. Cuisine rangée, plan de travail vide, plaque induction visible",
+  "4. Chaque chambre, lit fait, linge et objets personnels retirés",
+  "5. Salle de bain, miroir propre, serviettes pliées, produits cachés",
+  "6. Combles isolés : montrer le volume et la hauteur, c’est la pièce potentielle",
+  "7. Cour de 9 m², un pot de fleurs ou une petite table pour la projeter en coin café",
+  "8. Chaudière récente, photo nette : la preuve du gros poste déjà payé",
+  "9. Escalier et paliers, pour sentir les volumes des 117 m²",
+  "10. Vue depuis une fenêtre, pour la lumière et le calme intérieur",
+  "Avant chaque photo : désencombrer, ouvrir les volets, éteindre les plafonniers, téléphone droit à hauteur de poitrine"
+];
+let annonce = {ton:"familial", champs:{dpe:"",chambres:"",sdb:"",taxe:"",charges:"",chaudiere:""}, photos:[]};
+try{
+  const a = JSON.parse(localStorage.getItem("vb-annonce")||"null");
+  if(a){ annonce.ton=a.ton||"familial"; annonce.champs={...annonce.champs,...(a.champs||{})}; annonce.photos=a.photos||[]; }
+}catch(e){}
+function sauverAnnonce(){ try{localStorage.setItem("vb-annonce",JSON.stringify(annonce));}catch(e){} }
+
+function donneesMarche(){
+  const ppmTous = biens.map(b=>num(b["Prix au m² habitable"])).filter(Boolean);
+  const proches = biens.filter(b=>b.Commune==="Beaurains" && etoiles(b["Petinence du bien"])>=4);
+  const ppmB = (proches.length?proches:biens.filter(b=>b.Commune==="Beaurains")).map(b=>num(b["Prix au m² habitable"])).filter(Boolean);
+  const medB = mediane(ppmB), medTous = mediane(ppmTous);
+  const conseil = medB ? Math.round(medB*SURFACE_JENN/1000)*1000 : null;
+  return {nb:biens.length, medB, medTous, conseil, nbProches:proches.length};
+}
+function pctSous(ppm, ref){ return (ppm&&ref) ? Math.round((1-ppm/ref)*100) : null; }
+
+function genererTextes(){
+  const prix = simu.prix, ppm = Math.round(prix/SURFACE_JENN);
+  const m = donneesMarche(), c = annonce.champs, ton = annonce.ton;
+  const dpeTxt = c.dpe ? "DPE "+c.dpe : "DPE à confirmer";
+  const chTxt = c.chambres ? c.chambres+" chambre"+(+c.chambres>1?"s":"") : "";
+  const sdbTxt = c.sdb ? c.sdb+" salle"+(+c.sdb>1?"s":"")+" de bain / d’eau" : "";
+  const chaudiereTxt = c.chaudiere ? "chaudière gaz haut de gamme de "+c.chaudiere : "chaudière gaz haut de gamme très récente";
+  const sousRue = pctSous(ppm,1948), sousMed = pctSous(ppm,m.medB);
+  const argumentPrix = "À "+eur(ppm)+"/m², elle se situe "
+    + (sousRue>0 ? sousRue+" % sous la médiane de la rue Pierre Curie (1 948 €/m²) " : "dans la fourchette de la rue Pierre Curie (médiane 1 948 €/m²) ")
+    + (m.medB ? "et "+(sousMed>0?sousMed+" % sous ":"au niveau de ")+"la médiane des maisons comparables suivies à Beaurains ("+eur(m.medB)+"/m², "+m.nb+" annonces suivies en direct)" : "")
+    + ". Et comme la vente se fait sans agence, l’acheteur ne paie pas de frais d’agence en plus.";
+
+  const titres = [
+    "Maison de ville 117 m² habitable de suite à Beaurains — combles isolés, pièce à créer, sans frais d’agence",
+    "Beaurains, aux portes d’Arras : 117 m², peintures neuves, chaudière récente, cour intime",
+    "117 m² à vivre tout de suite + une pièce potentielle dans les combles isolés — Beaurains",
+    "Maison familiale 117 m², bon état, chauffage gaz récent — proche Arras, gare et commerces",
+    "À vendre sans agence : maison de ville 117 m² à Beaurains, "+eur(prix)+" ("+eur(ppm)+"/m²)"
+  ];
+
+  const accroches = {
+    familial: "Il y a des maisons qu’on visite, et des maisons où l’on se voit déjà vivre. Celle-ci, rue Pierre Curie à Beaurains, fait partie des secondes : 117 m² de volumes généreux, une lumière qui traverse les pièces, des peintures refaites partout, et cette sensation rare de pouvoir poser ses valises dès le premier jour, sans travaux à prévoir pour s’installer.",
+    investisseur: "Un actif simple, lisible et déjà optimisé : 117 m² habitables à Beaurains, aux portes d’Arras, habitable immédiatement, gros postes déjà traités — chaudière gaz haut de gamme très récente, combles isolés, peintures refaites. Le potentiel restant est identifié et chiffré par l’usage : finir le placo des combles pour créer une pièce supplémentaire et valoriser le bien, sans toucher à la structure.",
+    premier: "Votre premier achat mérite mieux qu’un compromis : 117 m², habitable de suite, sans gros travaux immédiats et sans frais d’agence. Ici, les postes qui font peur aux primo-accédants sont déjà derrière vous — chaudière gaz haut de gamme très récente, peintures refaites partout, combles isolés. Il ne reste que le plaisir : aménager la cuisine à votre goût, quand vous le déciderez, et créer une pièce en plus dans les combles."
+  };
+  const argumentsTon = {
+    familial: [
+      "Des volumes de maison de ville ancienne, années 1940, avec le charme des pièces généreuses",
+      "Habitable immédiatement : peintures refaites partout, aucun chantier pour emménager",
+      "Une pièce potentielle dans les combles déjà isolés : chambre d’amis, bureau, salle de jeux des enfants",
+      "La cour intime de 9 m² : le café du matin, les plantes, un barbecue entre amis, zéro tondeuse",
+      "Chaudière gaz haut de gamme très récente : le poste le plus coûteux est déjà payé"
+    ],
+    investisseur: [
+      "Prix au m² sous les médianes du secteur, vente sans agence : la marge se fait à l’achat",
+      "Gros postes traités : chaudière récente, isolation des combles, peintures neuves — peu de capex à prévoir",
+      "Création de valeur identifiée : une pièce supplémentaire à finir dans les combles isolés",
+      "Pas de jardin : entretien extérieur quasi nul, argument locatif comme patrimonial",
+      "Secteur Beaurains / Arras, demande familiale et primo-accédante soutenue"
+    ],
+    premier: [
+      "Sans frais d’agence : votre budget va dans la maison, pas dans des honoraires",
+      "Habitable de suite, peintures neuves : vous emménagez, vous vivez, vous améliorez ensuite",
+      "Chaudière récente : pas de mauvaise surprise de chauffage les premières années",
+      "Une pièce à créer dans les combles isolés, quand la famille grandira ou pour le télétravail",
+      "Cour intime sans entretien : l’extérieur plaisir, sans les week-ends de jardinage"
+    ]
+  };
+
+  const complete =
+titres[0]+"\n\n"
++ accroches[ton]+"\n\n"
++ "LES VOLUMES\n"
++ "117 m² habitables"+(chTxt?", "+chTxt:"")+(sdbTxt?", "+sdbTxt:"")+", dans une maison de ville des années 1940 au bon état général. Les pièces sont généreuses, la circulation est simple, et l’ensemble a été entretenu avec soin : peintures refaites partout, maison propre et saine, prête à accueillir une nouvelle famille sans passer par la case travaux.\n\n"
++ "LE POTENTIEL : LES COMBLES ISOLÉS\n"
++ "C’est l’atout que les photos ne racontent qu’à moitié. Les combles ont été isolés, il ne reste que le placo à poser pour transformer ce volume en véritable pièce supplémentaire : chambre d’amis, bureau au calme, espace enfants. Le plus coûteux et le plus technique — l’isolation — est déjà fait.\n\n"
++ "CUISINE ET CHAUFFAGE\n"
++ "La cuisine, fonctionnelle, est équipée d’une plaque électrique à induction ; son style vieillissant laisse toute liberté de la refaire à votre goût, à votre rythme, sans urgence. Côté chauffage, la "+chaudiereTxt+" assure un confort moderne et des factures maîtrisées, en chauffage au gaz.\n\n"
++ "L’EXTÉRIEUR, EN TOUTE HONNÊTETÉ\n"
++ "Pas de jardin — et c’est assumé : à la place, une cour intime d’environ 9 m², parfaite pour le café du matin, quelques plantes et un petit salon d’extérieur. Zéro tondeuse, zéro week-end perdu en entretien, et un prix qui s’en ressent. Pour les amoureux de verdure, les espaces verts et les balades du secteur d’Arras sont à proximité.\n\n"
++ "L’EMPLACEMENT\n"
++ "Rue Pierre Curie, à Beaurains, commune recherchée aux portes d’Arras : commerces, écoles et services à proximité, gare d’Arras facilement accessible pour les trajets quotidiens. Une rue passante, donc vivante et bien desservie, et une maison qui garde son calme à l’intérieur.\n\n"
++ "LE PRIX, EN TOUTE TRANSPARENCE\n"
++ eur(prix)+" pour 117 m². "+argumentPrix+"\n\n"
++ "LES POINTS FORTS\n"
++ argumentsTon[ton].map(a=>"• "+a).join("\n")+"\n\n"
++ "INFOS PRATIQUES\n"
++ "• Surface habitable : 117 m²"+(chTxt?" · "+chTxt:"")+(sdbTxt?" · "+sdbTxt:"")+"\n"
++ "• Cour : environ 9 m², pas de jardin\n"
++ "• Chauffage : gaz, "+chaudiereTxt+" · plaque induction\n"
++ "• "+dpeTxt+"\n"
++ (c.taxe?"• Taxe foncière : "+c.taxe+" €/an\n":"")
++ "• Petite copropriété de 2 lots, fonctionnement simple"+(c.charges?" · charges environ "+c.charges+" €/an":" · charges à confirmer")+"\n"
++ "• Vente sans agence, entre particuliers\n\n"
++ "Les maisons habitables de suite, avec ce volume et ce potentiel, ne restent jamais longtemps sur le marché à Beaurains. Venez la visiter : c’est en la traversant qu’elle convainc. Premier contact par message, réponse rapide, visites organisées avec plaisir.";
+
+  const courte =
+"Maison de ville 117 m² à Beaurains (62217), aux portes d’Arras. Habitable de suite : peintures refaites partout, "+chaudiereTxt+", chauffage au gaz, plaque induction."
++(chTxt?" "+chTxt.charAt(0).toUpperCase()+chTxt.slice(1)+".":"")
++" Combles isolés, placo à finir : une pièce supplémentaire à créer. Cour intime d’environ 9 m², pas de jardin, entretien extérieur quasi nul. Cuisine fonctionnelle à rafraîchir à votre goût. "
++dpeTxt+". Petite copropriété de 2 lots. "
++eur(prix)+" ("+eur(ppm)+"/m²), vente sans agence : aucun frais d’agence pour l’acheteur. "
++(m.medB?"Prix sous la médiane des comparables suivis à Beaurains ("+eur(m.medB)+"/m²). ":"")
++"Commerces, écoles et gare d’Arras à proximité. Visites sur demande.";
+
+  const social =
+"🏡 À VENDRE sans agence — Beaurains, aux portes d’Arras\n"
++"117 m² habitables de suite ✨ peintures neuves, chaudière gaz récente, combles isolés = une pièce en plus à créer 🔨\n"
++"Cour intime 9 m², zéro tondeuse 🌿\n"
++"💶 "+eur(prix)+" ("+eur(ppm)+"/m²), sans frais d’agence\n"
++"📩 Message privé pour visiter, partagez autour de vous 🙏\n"
++"#Beaurains #Arras #MaisonAVendre #SansAgence #Immobilier62 #PremierAchat";
+
+  const faq = [
+    ["Pourquoi il n’y a pas de jardin ?",
+     "C’est un choix assumé et c’est ce qui rend le prix doux pour 117 m² à Beaurains. Vous avez une cour intime d’environ 9 m² pour le café, les plantes et un petit salon d’extérieur, sans aucun entretien. Beaucoup d’acheteurs préfèrent 117 m² de vie intérieure et zéro tondeuse plutôt qu’un jardin à entretenir chaque week-end."],
+    ["Les combles, il reste quoi à faire exactement ?",
+     "L’isolation est déjà faite, c’est le poste technique et coûteux. Il reste le placo à poser pour en faire une vraie pièce : chambre d’amis, bureau ou espace enfants. Vous créez de la surface habitable à moindre coût, quand vous le souhaitez — la maison est parfaitement habitable sans attendre."],
+    ["C’est quoi le DPE ?",
+     c.dpe ? "Le DPE est classé "+c.dpe+". La chaudière gaz haut de gamme très récente et l’isolation des combles sont les deux gros postes énergétiques déjà traités."
+           : "Le diagnostic est en cours de confirmation, on attend une classe D ou F, et on vous donnera le chiffre exact dès réception, en toute transparence. Ce qui est déjà fait : chaudière gaz haut de gamme très récente et combles isolés, les deux gros postes énergétiques."],
+    ["Copropriété de 2 lots, ça veut dire quoi ?",
+     "C’est la forme la plus simple de copropriété : deux lots seulement, un fonctionnement léger, loin des grosses copropriétés avec ascenseur et gardien. "+(c.charges?"Les charges sont d’environ "+c.charges+" € par an. ":"Les charges exactes vous seront communiquées avec les documents. ")+"Le règlement de copropriété et les derniers procès-verbaux seront fournis avant le compromis, tout est transparent."],
+    ["La cuisine est à refaire ?",
+     "Elle est fonctionnelle, avec plaque à induction, et vous pouvez cuisiner dès le premier jour. Son style est vieillissant : libre à vous de la moderniser à votre goût et à votre rythme, sans urgence et sans gros travaux imposés. C’est aussi ce qui laisse une marge dans le prix."],
+    ["Le prix est négociable ?",
+     "Le prix est fixé en regardant le marché en direct : "+eur(ppm)+"/m², sous la médiane de la rue Pierre Curie (1 948 €/m²)"+(m.medB?" et sous celle des maisons comparables suivies à Beaurains ("+eur(m.medB)+"/m²)":"")+", et sans frais d’agence à ajouter. Il est donc déjà positionné juste. Une offre sérieuse et rapide sera toujours écoutée avec attention."],
+    ["Quels sont les délais pour signer ?",
+     "L’objectif est un compromis au printemps et un acte chez le notaire en juin 2027, le temps pour l’acheteur d’obtenir son prêt sereinement. Si votre calendrier est différent, parlons-en : l’essentiel est que tout le monde avance en confiance."],
+    ["Pourquoi vendez-vous ?",
+     "Pour un projet de vie familial, tout simplement. La maison est saine, entretenue et habitée avec soin ; nous la vendons en direct, sans agence, pour que le prix profite à l’acheteur plutôt qu’aux intermédiaires."]
+  ];
+  return {titres, complete, courte, social, faq, prix, ppm, marche:m};
+}
+
+function compteur(el, texte){
+  const mots = texte.trim().split(/\s+/).length;
+  el.textContent = texte.length.toLocaleString("fr-FR")+" caractères · "+mots.toLocaleString("fr-FR")+" mots";
+}
+async function copierTexte(texte, bouton){
+  let ok=false;
+  try{ await navigator.clipboard.writeText(texte); ok=true; }
+  catch(e){
+    const ta=document.createElement("textarea"); ta.value=texte; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try{ ok=document.execCommand("copy"); }catch(e2){}
+    ta.remove();
+  }
+  if(bouton){
+    const avant=bouton.textContent;
+    bouton.textContent = ok ? "✅ Copié ! Colle-le où tu veux" : "⚠️ Copie impossible, sélectionne le texte à la main";
+    bouton.classList.toggle("ok",ok);
+    setTimeout(()=>{ bouton.textContent=avant; bouton.classList.remove("ok"); },2600);
+  }
+  return ok;
+}
+
+function rendreAnnonce(){
+  const elComplete=$("#txt-complete"); if(!elComplete) return;
+  const t = genererTextes(), m=t.marche;
+  const quand = derniereMaj ? new Date(derniereMaj).toLocaleString("fr-FR",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}) : "en attente de connexion";
+  $("#ann-badge").textContent = "🔄 Mise à jour le "+quand+" · d’après "+m.nb+" annonces suivies"
+    + (m.conseil ? " · prix conseillé en direct : "+eur(m.conseil) : "");
+  $("#ann-prix").textContent = eur(t.prix)+" ("+eur(t.ppm)+"/m²)";
+  /* ce qui a changé depuis la dernière visite */
+  const instantane = {nb:m.nb, conseil:m.conseil, medB:m.medB?Math.round(m.medB):null};
+  let vu=null; try{ vu=JSON.parse(localStorage.getItem("vb-annonce-vu")||"null"); }catch(e){}
+  const changements=[];
+  if(vu && m.nb){
+    if(vu.nb!==instantane.nb) changements.push("annonces suivies : "+vu.nb+" → "+instantane.nb);
+    if(vu.conseil && instantane.conseil && vu.conseil!==instantane.conseil) changements.push("prix conseillé recalculé : "+eur(vu.conseil)+" → "+eur(instantane.conseil));
+    if(vu.medB && instantane.medB && vu.medB!==instantane.medB) changements.push("médiane Beaurains : "+eur(vu.medB)+"/m² → "+eur(instantane.medB)+"/m²");
+  }
+  if(changements.length){
+    $("#ann-changements").innerHTML = '<div class="bandeau" style="margin-top:12px"><b>✨ Ton annonce a évolué depuis ta dernière visite</b><ul>'
+      + changements.map(x=>"<li>"+esc(x)+"</li>").join("")
+      + '</ul><button id="ann-vu">C’est noté</button></div>';
+    $("#ann-vu").addEventListener("click",()=>{
+      try{localStorage.setItem("vb-annonce-vu",JSON.stringify(instantane));}catch(e){}
+      $("#ann-changements").innerHTML="";
+    });
+  } else if(m.nb){
+    try{localStorage.setItem("vb-annonce-vu",JSON.stringify(instantane));}catch(e){}
+  }
+  /* tons */
+  document.querySelectorAll("#ann-tons [data-ton]").forEach(b=>b.classList.toggle("actif",b.dataset.ton===annonce.ton));
+  /* textes */
+  elComplete.textContent=t.complete; compteur($("#cpt-complete"),t.complete);
+  $("#txt-courte").textContent=t.courte; compteur($("#cpt-courte"),t.courte);
+  $("#txt-social").textContent=t.social; compteur($("#cpt-social"),t.social);
+  $("#ann-titres").innerHTML = t.titres.map((titre,i)=>
+    '<div class="titre-alt"><span class="rang">'+(i+1)+'</span><span style="flex:1">'+esc(titre)+'</span>'
+    + '<button class="mini-copier" data-titre="'+i+'">Copier</button></div>').join("");
+  $("#ann-titres").querySelectorAll("[data-titre]").forEach(b=>b.addEventListener("click",()=>copierTexte(t.titres[+b.dataset.titre],b)));
+  $("#ann-faq").innerHTML = t.faq.map((f,i)=>
+    '<div class="faq"><details><summary>'+esc(f[0])+'</summary>'
+    + '<div class="annonce-texte" id="faq-'+i+'">'+esc(f[1])+'</div>'
+    + '<button class="copier" data-faq="'+i+'">📋 Copier cette réponse</button></details></div>').join("");
+  $("#ann-faq").querySelectorAll("[data-faq]").forEach(b=>b.addEventListener("click",()=>copierTexte(t.faq[+b.dataset.faq][1],b)));
+  /* score de complétude : 10 infos connues + 6 champs à confirmer */
+  const champsRemplis = Object.values(annonce.champs).filter(v=>String(v).trim()!=="").length;
+  const score = Math.round((10+champsRemplis)/16*100);
+  $("#ann-score").textContent = score+" %";
+  $("#ann-score-jauge").style.width = score+"%";
+  $("#ann-score-txt").textContent = champsRemplis===6
+    ? "Annonce complète : toutes les infos sont confirmées. 🎉"
+    : "Complétude de l’annonce — encore "+(6-champsRemplis)+" info(s) à confirmer par Jenn ci-dessous pour atteindre 100 %.";
+  /* champs éditables : ne jamais écraser une saisie en cours */
+  const mapChamps={dpe:"#ch-dpe",chambres:"#ch-chambres",sdb:"#ch-sdb",taxe:"#ch-taxe",charges:"#ch-charges",chaudiere:"#ch-chaudiere"};
+  Object.entries(mapChamps).forEach(([cle,sel])=>{
+    const inp=$(sel);
+    if(inp && document.activeElement!==inp) inp.value=annonce.champs[cle]||"";
+  });
+  /* checklist photos */
+  $("#ann-photos").innerHTML = PHOTOS_CHECK.map((d,i)=>
+    '<label class="check'+(annonce.photos.includes(i)?" fait":"")+'"><input type="checkbox" data-photo="'+i+'" '+(annonce.photos.includes(i)?"checked":"")+'><span>'+esc(d)+'</span></label>'
+  ).join("");
+  $("#ann-photos").querySelectorAll("[data-photo]").forEach(ch=>ch.addEventListener("change",()=>{
+    const i=+ch.dataset.photo;
+    annonce.photos = ch.checked ? [...new Set([...annonce.photos,i])] : annonce.photos.filter(x=>x!==i);
+    sauverAnnonce(); rendreAnnonce();
+  }));
+}
+document.querySelectorAll("#ann-tons [data-ton]").forEach(b=>b.addEventListener("click",()=>{
+  annonce.ton=b.dataset.ton; sauverAnnonce(); rendreAnnonce();
+}));
+[["dpe","#ch-dpe"],["chambres","#ch-chambres"],["sdb","#ch-sdb"],["taxe","#ch-taxe"],["charges","#ch-charges"],["chaudiere","#ch-chaudiere"]]
+.forEach(([cle,sel])=>{
+  const inp=$(sel); if(!inp) return;
+  inp.addEventListener("input",()=>{ annonce.champs[cle]=inp.value.trim(); sauverAnnonce(); rendreAnnonce(); });
+  inp.addEventListener("change",()=>{ annonce.champs[cle]=inp.value.trim(); sauverAnnonce(); rendreAnnonce(); });
+});
+document.querySelectorAll("[data-copier]").forEach(b=>b.addEventListener("click",()=>{
+  const el=document.getElementById(b.dataset.copier);
+  if(el) copierTexte(el.textContent,b);
+}));
+rendreAnnonce();
+
+/* ---------- Notifications ---------- */
+const NOTIF_ICON = "icon-192.png";
+const NOTIF_BADGE = "badge-96.png";
+function etatNotif(){
+  const el = $("#notif-etat"); if(!el) return;
+  if(!("Notification" in window)){ el.textContent="Ce navigateur ne gère pas les notifications."; return; }
+  el.textContent = Notification.permission==="granted" ? "✅ Notifications activées sur ce téléphone."
+    : Notification.permission==="denied" ? "Notifications refusées : Paramètres Android > Applications > Chrome (ou Vente Beaurains) > Notifications > Autoriser."
+    : "Notifications pas encore activées sur ce téléphone.";
+}
+async function montrerNotif(titre, corps){
+  if(!("Notification" in window) || Notification.permission!=="granted") return false;
+  try{
+    const reg = await navigator.serviceWorker.ready;
+    await reg.showNotification(titre,{body:corps,icon:NOTIF_ICON,badge:NOTIF_BADGE,tag:"vente-beaurains",renotify:true,data:{url:"./index.html#comparables"}});
+    return true;
+  }catch(e){
+    try{ new Notification(titre,{body:corps,icon:NOTIF_ICON}); return true; }catch(e2){ return false; }
+  }
+}
+$("#btn-notif").addEventListener("click", async ()=>{
+  if(!("Notification" in window)){ etatNotif(); return; }
+  await Notification.requestPermission();
+  etatNotif();
+  if(Notification.permission==="granted") montrerNotif("🏡 Vente Beaurains","Notifications activées : tu seras prévenu quand le tableau change.");
+});
+$("#btn-notif-test").addEventListener("click", async ()=>{
+  if(!("Notification" in window)){ etatNotif(); return; }
+  if(Notification.permission==="default") await Notification.requestPermission();
+  etatNotif();
+  const ok = await montrerNotif("🏡 Vente Beaurains, test","Ça marche : c’est comme ça que tu seras prévenu d’une nouveauté.");
+  if(!ok) $("#notif-etat").textContent="Notification non affichée : vérifie l’autorisation dans les paramètres Android.";
+});
+etatNotif();
+
+/* ---------- Installation PWA ---------- */
+let inviteInstall = null;
+window.addEventListener("beforeinstallprompt", e=>{ e.preventDefault(); inviteInstall=e; });
+$("#btn-installer").addEventListener("click", async ()=>{
+  if(inviteInstall){ inviteInstall.prompt(); await inviteInstall.userChoice; inviteInstall=null; }
+  else $("#aide-install").style.display="block";
+});
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
