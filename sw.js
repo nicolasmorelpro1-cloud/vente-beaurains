@@ -1,4 +1,4 @@
-const VERSION = "vente-beaurains-v7";
+const VERSION = "vente-beaurains-v8";
 const FICHIERS = ["./", "./index.html", "./manifest.json", "./icon.svg", "./icon-192.png", "./icon-512.png", "./badge-96.png",
   "./photos/063777a72c.svg", "./photos/68849b9f4e.svg", "./photos/6e28ef5eab.svg", "./photos/92f9eec1fb.svg",
   "./photos/9cf97ae438.svg", "./photos/a97bbc919f.svg", "./photos/d60d2ba34d.svg"];

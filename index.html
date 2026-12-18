@@ -192,7 +192,7 @@ select{min-height:48px}
 .bandeau button{min-height:48px;padding:11px 18px}
 nav button{min-height:60px;font-size:12.5px}
 nav button .ico{transition:transform .2s ease}
-input[type=range]{min-height:48px;background-clip:content-box;padding:17px 0}
+input[type=range]{min-height:48px;background-clip:content-box;padding:17px 0;touch-action:pan-y}
 input[type=range]::-webkit-slider-thumb{transition:transform .15s ease}
 input[type=range]:active::-webkit-slider-thumb{transform:scale(1.14)}
 .champ input,.champ select{min-height:52px}
@@ -554,7 +554,7 @@ label.lib-champ{font-size:13px;font-weight:700;color:var(--doux)}
     </div>
   </section>
 
-  <div class="version">ByeBye Beaurains · version 7 · 17 décembre 2026<br>Données : tableau Google partagé, lu en direct. Lien à garder entre nous.</div>
+  <div class="version">ByeBye Beaurains · version 8 · 18 décembre 2026<br>Données : tableau Google partagé, lu en direct. Lien à garder entre nous.</div>
 </main>
 
 <div class="fiche" id="fiche" role="dialog" aria-modal="true" aria-label="Fiche détaillée"></div>
@@ -692,7 +692,7 @@ const POSTES_DEFAUT = [
 const montantsPrives = lire("vb-montants", {}, estObjet);
 const simuSauve = lire("vb-simu", {}, estObjet);
 let simu = {
-  prix: simuSauve.prix || 195000,
+  prix: Math.min(220000, Math.max(160000, num(simuSauve.prix) || 195000)),
   postes: POSTES_DEFAUT.map(d => {
     const s = (Array.isArray(simuSauve.postes) && simuSauve.postes.find(p => p.id===d.id)) || {};
     return {...d, actif: s.actif ?? d.actif, modifie: !!s.modifie,
@@ -727,15 +727,21 @@ function motReste(r){
   if(r<20000) return "🟢 Tout est payé, avec une réserve correcte.";
   return "🎉 Tout est payé, et il reste une belle réserve !";
 }
-function majSimu(){
+function majSimu(leger){
   const {net,depenses,reste} = calcul(simu.prix);
   const charges = montantsCharges();
   $("#acc-prix").textContent = eur(simu.prix);
   $("#sim-prix").textContent = eur(simu.prix);
-  $("#acc-curseur").value = simu.prix;
-  $("#sim-curseur").value = simu.prix;
+  /* Ne jamais réécrire la valeur du curseur en cours de glissement :
+     sur Android, cela interrompt/saccade le drag. On synchronise l'autre. */
+  ["acc-curseur","sim-curseur"].forEach(id=>{
+    const el=document.getElementById(id);
+    if(document.activeElement!==el && +el.value!==simu.prix) el.value = simu.prix;
+  });
   document.querySelectorAll(".reste").forEach(r=>{ r.className="reste "+(charges?classeReste(reste):"serre"); });
-  if(charges){ animerReste($("#sim-reste"), reste); }
+  if(charges && leger){ cancelAnimationFrame(animId); resteAffiche=reste;
+    document.querySelectorAll(".reste").forEach(r=>r.textContent=eur(reste)); }
+  else if(charges){ animerReste($("#sim-reste"), reste); }
   else { resteAffiche=null; document.querySelectorAll(".reste").forEach(r=>r.textContent="—"); }
   $("#acc-mot").textContent = charges ? motReste(reste) : "Ouvre le lien privé pour charger vos montants sur ce téléphone.";
   $("#sim-mot").textContent = charges ? motReste(reste) : "Ouvre le lien privé pour charger vos montants sur ce téléphone.";
@@ -743,6 +749,10 @@ function majSimu(){
   const jauge = $("#sim-jauge");
   jauge.style.width = charges ? Math.max(0,Math.min(100,(reste+10000)/500))+"%" : "0%";
   jauge.style.background = reste<0?"var(--rouge)":reste<8000?"var(--orange)":"var(--vert)";
+  /* Pendant le glissement : mise à jour légère seulement. Reconstruire le
+     détail + les scénarios à chaque frame saccade le curseur sur téléphone ;
+     le rendu complet se fait au relâchement (événement change). */
+  if(leger) return;
   /* détail ligne par ligne */
   let html = '<div class="ligne"><span>Prix de vente</span><span class="montant">'+eur(simu.prix)+'</span></div>';
   simu.postes.forEach(p=>{
@@ -780,7 +790,7 @@ let curseurFrame=null;
   el.addEventListener("input", e=>{
     simu.prix = +e.target.value;
     cancelAnimationFrame(curseurFrame);
-    curseurFrame=requestAnimationFrame(majSimu);
+    curseurFrame=requestAnimationFrame(()=>majSimu(true));
   });
   el.addEventListener("change", ()=>{ sauverSimu(); majSimu(); });
 });
